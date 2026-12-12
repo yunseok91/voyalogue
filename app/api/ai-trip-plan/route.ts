@@ -372,9 +372,10 @@ ${destination}에서 ${startDate}부터 ${totalDays}일간 열릴 가능성이 �
     /* ── Gemini API 호출 ──
        무료 한도는 모델마다 따로라서, 한 모델이 과부하(503)·단종(404)·하루 한도 초과(429)·시간 초과면
        다음 모델로 넘어감. 결제·선불 크레딧 문제는 프로젝트 전체에 걸리므로 바로 포기.
-       thinkingLevel LOW: 답 전에 생각하는 단계를 줄여 응답이 약 2배 빨라지고 토큰도 덜 씀 (품질 차이 없음 확인) */
+       thinkingLevel LOW: 답 전에 생각하는 단계를 줄여 응답이 약 2배 빨라지고 토큰도 덜 씀 (품질 차이 없음 확인)
+       Lite가 1순위: 실제 크기 일정에서 Flash 15~20초, Lite 약 8초 (2026-12 측정) */
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! })
-    const MODEL_CHAIN = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-lite-latest']
+    const MODEL_CHAIN = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest']
     const deadline = Date.now() + 32_000   // 평점 조회까지 maxDuration 안에 끝내기 위한 Gemini 몫
     const callGemini = (model: string, timeoutMs: number) => ai.models.generateContent({
       model,
