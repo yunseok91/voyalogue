@@ -14,6 +14,7 @@ import { useAuthStore } from '@/features/auth/store'
 import { generateCode } from '@/lib/inviteCode'
 import { THEME_COLORS } from '@/lib/tripGradient'
 import { loadGoogleMaps } from '@/lib/googleMaps'
+import { AI_DAILY_LIMIT, kstToday } from '@/lib/aiLimit'
 
 /* ── 타입 ── */
 type OptionItem = { label: string; value: string; emoji?: string }
@@ -592,8 +593,6 @@ interface Props {
   onClose: () => void
 }
 
-const DAILY_LIMIT = 3
-
 export function AiTripPlanner({ onClose }: Props) {
   const router       = useRouter()
   const { user }     = useAuthStore()
@@ -613,7 +612,7 @@ export function AiTripPlanner({ onClose }: Props) {
   const [selectedAccIdx, setSelectedAccIdx] = useState<number | null>(null)
   const [error,          setError]          = useState('')
   const [dailyUsed,      setDailyUsed]      = useState(false)
-  const [remainingCount, setRemainingCount] = useState(DAILY_LIMIT)
+  const [remainingCount, setRemainingCount] = useState(AI_DAILY_LIMIT)
   const [flightTimeOpen, setFlightTimeOpen] = useState<boolean | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [accGeocodeStatus, setAccGeocodeStatus] = useState<'idle' | 'checking' | 'found' | 'notfound'>('idle')
@@ -625,11 +624,11 @@ export function AiTripPlanner({ onClose }: Props) {
       try {
         const snap = await getDoc(doc(db, 'users', user.uid))
         if (snap.exists()) {
-          const today      = new Date().toISOString().slice(0, 10)
+          const today      = kstToday()
           const usageDate  = snap.data().aiUsageDate as string | undefined
           const usageCount = (snap.data().aiUsageCount as number) ?? 0
           if (usageDate === today) {
-            const remaining = Math.max(0, DAILY_LIMIT - usageCount)
+            const remaining = Math.max(0, AI_DAILY_LIMIT - usageCount)
             setRemainingCount(remaining)
             if (remaining === 0) setDailyUsed(true)
           }
@@ -726,9 +725,13 @@ export function AiTripPlanner({ onClose }: Props) {
     setPhase('generating')
     setError('')
     try {
+      const idToken = await user?.getIdToken()
       const res = await fetch('/api/ai-trip-plan', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
         body: JSON.stringify({
           destination:           answers['destination'],
           startDate:             answers['startDate'],
@@ -750,21 +753,16 @@ export function AiTripPlanner({ onClose }: Props) {
         }),
       })
       const data = await res.json()
+      if (data.limitReached) {
+        setRemainingCount(0)
+        setDailyUsed(true)
+      }
       if (!res.ok || data.error) throw new Error(data.error ?? '생성 실패')
 
-      /* 성공 시 사용 횟수 기록 — increment 대신 절댓값으로 저장해 날짜 바뀔 때 리셋 */
-      if (user) {
-        const today = new Date().toISOString().slice(0, 10)
-        const newCount = DAILY_LIMIT - remainingCount + 1   // 오늘 누적 사용 횟수
-        setDoc(doc(db, 'users', user.uid), {
-          aiUsageDate:  today,
-          aiUsageCount: newCount,
-        }, { merge: true }).catch(() => {})
-        setRemainingCount(prev => {
-          const next = Math.max(0, prev - 1)
-          if (next === 0) setDailyUsed(true)
-          return next
-        })
+      /* 사용 횟수는 서버가 세고, 남은 횟수만 받아서 보여줌 */
+      if (typeof data.remaining === 'number') {
+        setRemainingCount(data.remaining)
+        if (data.remaining === 0) setDailyUsed(true)
       }
 
       setPlan(data)
@@ -948,7 +946,7 @@ export function AiTripPlanner({ onClose }: Props) {
               <div>
                 <p className="text-base font-bold text-gray-900">오늘 AI 생성 횟수를 모두 사용했어요</p>
                 <p className="text-sm text-gray-400 mt-1.5">
-                  무료 플랜은 하루 {DAILY_LIMIT}회까지 생성할 수 있어요.
+                  무료 플랜은 하루 {AI_DAILY_LIMIT}회까지 생성할 수 있어요.
                 </p>
                 <p className="text-sm font-semibold text-blue-600 mt-1">
                   내일 자정에 초기화돼요

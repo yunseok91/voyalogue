@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { GoogleGenAI } from '@google/genai'
+import { GoogleGenAI, ThinkingLevel } from '@google/genai'
+import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import { getAdmin } from '@/lib/firebaseAdmin'
+import { AI_DAILY_LIMIT, kstToday } from '@/lib/aiLimit'
 
 /* Gemini 재시도 체인 + 식당 평점 조회까지 여유있게 끝내도록 함수 제한시간 연장 */
 export const maxDuration = 45
@@ -168,22 +171,80 @@ const travelSchema = {
   required: ['tripTitle', 'accommodationOptions', 'days'],
 }
 
+/* ── 하루 사용 횟수 — aiUsage/{uid}는 보안 규칙에 없어 브라우저가 읽거나 고칠 수 없음 ── */
+async function reserveUsage(db: Firestore, uid: string) {
+  const ref   = db.collection('aiUsage').doc(uid)
+  const today = kstToday()
+  const count = await db.runTransaction(async (tx: Transaction) => {
+    const d    = (await tx.get(ref)).data()
+    const used = d?.date === today ? ((d.count as number) ?? 0) : 0
+    if (used >= AI_DAILY_LIMIT) return -1
+    tx.set(ref, { date: today, count: used + 1, updatedAt: FieldValue.serverTimestamp() })
+    return used + 1
+  })
+  if (count < 0) return { ok: false as const, count: AI_DAILY_LIMIT }
+  await mirrorUsage(db, uid, today, count)
+  return { ok: true as const, count }
+}
+
+/* 생성에 실패하면 차감한 1회를 돌려줌 */
+async function releaseUsage(db: Firestore, uid: string) {
+  const ref   = db.collection('aiUsage').doc(uid)
+  const today = kstToday()
+  const count = await db.runTransaction(async (tx: Transaction) => {
+    const d = (await tx.get(ref)).data()
+    if (d?.date !== today || !d.count) return null
+    tx.update(ref, { count: d.count - 1 })
+    return (d.count as number) - 1
+  })
+  if (count !== null) await mirrorUsage(db, uid, today, count)
+}
+
+/* 화면에 남은 횟수를 보여주기 위한 사본. 사용자가 직접 고칠 수 있는 문서라 제한 판단에는 쓰지 않음 */
+function mirrorUsage(db: Firestore, uid: string, date: string, count: number) {
+  return db.collection('users').doc(uid).set({ aiUsageDate: date, aiUsageCount: count }, { merge: true })
+}
+
 export async function POST(req: NextRequest) {
+  if (!process.env.GEMINI_API_KEY) {
+    return NextResponse.json({ error: 'AI 서비스 키가 설정되지 않았습니다. 관리자에게 문의해주세요.' }, { status: 503 })
+  }
+  const admin = getAdmin()
+  if (!admin) {
+    console.error('[ai-trip-plan] FIREBASE_SERVICE_ACCOUNT_KEY 미설정 — 서버에서 횟수를 셀 수 없어 요청을 막음')
+    return NextResponse.json({ error: 'AI 서비스 설정이 아직 끝나지 않았어요. 관리자에게 문의해주세요.' }, { status: 503 })
+  }
+
+  let uid: string
   try {
-    const {
-      destination, startDate, nights, companion, specialNeeds, people,
-      vibe, pace, foodPref,
-      accommodation, accommodationStyle, accommodationLocation,
-      transport, arrivalTime, departureTime, budget, extraNotes,
-    } = await req.json()
+    const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
+    if (!token) throw new Error('no token')
+    uid = (await admin.auth.verifyIdToken(token)).uid
+  } catch {
+    return NextResponse.json({ error: '로그인 후 이용할 수 있어요.' }, { status: 401 })
+  }
 
-    if (!destination || !startDate || !nights) {
-      return NextResponse.json({ error: '필수 항목이 누락됐습니다.' }, { status: 400 })
-    }
-    if (!process.env.GEMINI_API_KEY) {
-      return NextResponse.json({ error: 'AI 서비스 키가 설정되지 않았습니다. 관리자에게 문의해주세요.' }, { status: 503 })
-    }
+  const body = await req.json().catch(() => null)
+  const {
+    destination, startDate, nights, companion, specialNeeds, people,
+    vibe, pace, foodPref,
+    accommodation, accommodationStyle, accommodationLocation,
+    transport, arrivalTime, departureTime, budget, extraNotes,
+  } = body ?? {}
 
+  if (!destination || !startDate || !nights) {
+    return NextResponse.json({ error: '필수 항목이 누락됐습니다.' }, { status: 400 })
+  }
+
+  const usage = await reserveUsage(admin.db, uid)
+  if (!usage.ok) {
+    return NextResponse.json(
+      { error: `오늘 AI 일정 ${AI_DAILY_LIMIT}번을 모두 썼어요. 내일 다시 만들 수 있어요.`, limitReached: true, remaining: 0 },
+      { status: 429 },
+    )
+  }
+
+  try {
     /* ── 기본 변수 계산 ── */
     const totalDays  = Number(nights) + 1
     const vibeArr    = Array.isArray(vibe) ? (vibe as string[]) : [vibe ?? '핫플관광']
@@ -309,35 +370,45 @@ ${destination}에서 ${startDate}부터 ${totalDays}일간 열릴 가능성이 �
 - estimatedCost: 인당 예상 실비 (무료=0)`
 
     /* ── Gemini API 호출 ──
-       일시적 503 과부하·모델 단종(404)은 다음 모델로 넘어가며 재시도.
-       할당량 초과(429)는 모든 모델에 동일하게 적용되므로 즉시 포기. */
+       무료 한도는 모델마다 따로라서, 한 모델이 과부하(503)·단종(404)·하루 한도 초과(429)·시간 초과면
+       다음 모델로 넘어감. 결제·선불 크레딧 문제는 프로젝트 전체에 걸리므로 바로 포기.
+       thinkingLevel LOW: 답 전에 생각하는 단계를 줄여 응답이 약 2배 빨라지고 토큰도 덜 씀 (품질 차이 없음 확인) */
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! })
-    const MODEL_CHAIN = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-flash-lite-latest']
-    const callGemini = (model: string) => ai.models.generateContent({
+    const MODEL_CHAIN = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-lite-latest']
+    const deadline = Date.now() + 32_000   // 평점 조회까지 maxDuration 안에 끝내기 위한 Gemini 몫
+    const callGemini = (model: string, timeoutMs: number) => ai.models.generateContent({
       model,
       contents: userPrompt,
       config: {
         systemInstruction,
         responseMimeType: 'application/json',
         responseSchema:   travelSchema,
+        thinkingConfig:   { thinkingLevel: ThinkingLevel.LOW },
+        abortSignal:      AbortSignal.timeout(timeoutMs),
       },
     })
 
     let geminiRes: Awaited<ReturnType<typeof callGemini>> | undefined
     let lastErr: unknown
     for (const model of MODEL_CHAIN) {
+      const left = deadline - Date.now()
+      if (left < 3_000) break
       try {
-        geminiRes = await callGemini(model)
+        geminiRes = await callGemini(model, Math.min(20_000, left))
         break
       } catch (err) {
         lastErr = err
-        const msg = (err instanceof Error ? err.message : String(err)).toLowerCase()
-        const retryable = msg.includes('503') || msg.includes('unavailable') || msg.includes('404') || msg.includes('not_found')
+        const msg = (err instanceof Error ? `${err.name} ${err.message}` : String(err)).toLowerCase()
+        const billing = msg.includes('prepayment') || msg.includes('billing') || msg.includes('credits')
+        if (billing) throw err
+        const retryable = ['503', 'unavailable', '404', 'not_found', '429', 'resource_exhausted', 'quota', 'timeout', 'abort']
+          .some(k => msg.includes(k))
         if (!retryable) throw err
-        await new Promise(r => setTimeout(r, 800))
+        console.warn(`[ai-trip-plan] ${model} 실패, 다음 모델로:`, msg.slice(0, 160))
+        await new Promise(r => setTimeout(r, 500))
       }
     }
-    if (!geminiRes) throw lastErr
+    if (!geminiRes) throw lastErr ?? new Error('timeout: 모든 모델 시간 초과')
 
     const rawText = geminiRes.text
     if (!rawText) throw new Error('빈 응답')
@@ -408,10 +479,11 @@ ${destination}에서 ${startDate}부터 ${totalDays}일간 열릴 가능성이 �
       )
     )
 
-    return NextResponse.json(plan)
+    return NextResponse.json({ ...plan, remaining: AI_DAILY_LIMIT - usage.count })
 
   } catch (err) {
     console.error('[ai-trip-plan]', err)
+    await releaseUsage(admin.db, uid).catch(e => console.error('[ai-trip-plan] 횟수 반환 실패', e))
     const msg = (err instanceof Error ? err.message : String(err)).toLowerCase()
     if (msg.includes('quota') || msg.includes('rate') || msg.includes('429') || msg.includes('resource_exhausted')) {
       return NextResponse.json(
