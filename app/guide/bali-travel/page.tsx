@@ -180,7 +180,7 @@ export default function BaliTravelPage() {
 
       <footer className="border-t border-gray-100 bg-white mt-10">
         <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-400">
-          <span>© 2025 Voyalogue</span>
+          <span>© 2026 Voyalogue</span>
           <div className="flex gap-4">
             <Link href="/privacy" className="hover:text-gray-600">개인정보처리방침</Link>
             <Link href="/terms" className="hover:text-gray-600">이용약관</Link>

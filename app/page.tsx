@@ -6,6 +6,7 @@ import { motion } from 'motion/react'
 import { Globe, Menu, X, Star, Plane, BedDouble, Share2, Coins, CalendarDays, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/store'
 import { AdUnit } from '@/components/AdUnit'
+import { AdSenseScript } from '@/components/AdSenseScript'
 import { ServiceRatingModal } from '@/components/ServiceRatingModal'
 import { getDocs, collection, query, where, limit } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
@@ -58,27 +59,6 @@ const SETTLE_SAMPLE = [
   { name: '지수', amount: '+42,300원' },
   { name: '민준', amount: '-18,100원' },
   { name: '현아', amount: '-24,200원' },
-]
-
-const REVIEWS = [
-  {
-    name: '김지수',
-    trip: '파리 5일',
-    text: '구글맵이랑 노션이랑 카톡 다 열어놓고 짜다가 이거 쓰니까 훨씬 편했어요. 지도 보면서 동선 맞추는 게 직관적이에요.',
-    stars: 5,
-  },
-  {
-    name: '박민준',
-    trip: '제주도 3일',
-    text: '아침 점심 저녁 슬롯으로 나눠서 넣으니까 하루가 너무 빡빡해지는 걸 방지할 수 있었어요.',
-    stars: 5,
-  },
-  {
-    name: '이현아',
-    trip: '오사카 4일',
-    text: '여럿이 같이 쓰는 게 신기했어요. 각자 가고 싶은 곳 추가해서 합치는 식으로 쓰니까 의견 충돌도 없었고.',
-    stars: 5,
-  },
 ]
 
 const FAQ = [
@@ -158,16 +138,18 @@ export default function LandingPage() {
     setMobileOpen(false)
   }
 
-  const displayedReviews = liveReviews ?? REVIEWS
+  const displayedReviews = liveReviews ?? []
   const avgRating = displayedReviews.length
     ? (displayedReviews.reduce((s, r) => s + r.stars, 0) / displayedReviews.length).toFixed(1)
     : '5.0'
 
+  const navLinks = NAV_LINKS.filter(l => l.href !== '#reviews' || displayedReviews.length > 0)
   const startHref  = user ? '/trips' : '/auth'
   const startLabel = user ? '내 여행 보러 가기' : '무료로 시작하기'
 
   return (
     <div className="min-h-screen bg-[#F6F7F9] text-gray-900 overflow-x-hidden break-keep">
+      <AdSenseScript />
       {showRating && <ServiceRatingModal onClose={() => setShowRating(false)} />}
 
       {/* ── Navbar ────────────────────────────────────────────────────────── */}
@@ -181,11 +163,10 @@ export default function LandingPage() {
             <span className="font-bold text-xl text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               Voyalogue
             </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-full">BETA</span>
           </div>
 
           <nav className="hidden md:flex items-center gap-2">
-            {NAV_LINKS.map(l => (
+            {navLinks.map(l => (
               <button key={l.href} onClick={() => scrollTo(l.href.slice(1))}
                 className="h-12 px-3 text-[15px] text-gray-600 hover:text-gray-900 transition-colors">
                 {l.label}
@@ -218,7 +199,7 @@ export default function LandingPage() {
 
         {mobileOpen && (
           <div className="absolute top-full inset-x-0 bg-white border-b border-gray-200 px-4 py-3 flex flex-col">
-            {NAV_LINKS.map(l => (
+            {navLinks.map(l => (
               <button key={l.href} onClick={() => scrollTo(l.href.slice(1))}
                 className="h-12 text-[15px] text-gray-700 text-left">{l.label}</button>
             ))}
@@ -360,6 +341,7 @@ export default function LandingPage() {
       </div>
 
       {/* ── 후기 ───────────────────────────────────────────────────────────── */}
+      {displayedReviews.length > 0 && (
       <section id="reviews" className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-20 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
@@ -379,17 +361,18 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayedReviews.map((r, i) => (
-            <div key={'id' in r ? r.id : r.name + i} className="bg-white rounded-3xl p-7 border border-gray-200 flex flex-col gap-4 sm:odd:last:col-span-2 lg:odd:last:col-span-1">
+          {displayedReviews.map(r => (
+            <div key={r.id} className="bg-white rounded-3xl p-7 border border-gray-200 flex flex-col gap-4 sm:odd:last:col-span-2 lg:odd:last:col-span-1">
               <Stars count={r.stars} />
               <p className="text-[15px] text-gray-700 leading-relaxed flex-1">&ldquo;{r.text}&rdquo;</p>
               <p className="text-[13px] font-semibold text-gray-500">
-                {maskName(r.name)}{'trip' in r ? ` · ${r.trip}` : ''}
+                {maskName(r.name)}
               </p>
             </div>
           ))}
         </div>
       </section>
+      )}
 
       {/* ── 자주 묻는 질문 ─────────────────────────────────────────────────── */}
       <section id="faq" className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-16 sm:pb-20 flex flex-col lg:flex-row gap-6 lg:gap-12 scroll-mt-24">
