@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '발리 5박 6일 여행 코스 | 우붓부터 꾸따까지 지역별로',
@@ -31,6 +32,7 @@ export default function BaliTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-4 leading-tight">
               발리 5박 6일 여행 코스 — 우붓에서 시작해서 꾸따로 마무리하는 루트
             </h1>
+            <GuideDates slug="bali-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               발리는 솔직히 한 번 가면 또 가고 싶어지는 곳이에요. 근데 처음 가는 분들은 어디서부터 어떻게 시작해야 할지 막막하죠. 우붓이 좋다는데 어떤 숙소에서 묵어야 하는지, 꾸따랑 스미냑이 뭐가 다른지, 스쿠터 타면 위험한지 아닌지. 제가 처음 발리 갔을 때 궁금했던 것들이랑 실제 다녀와서 알게 된 것들 위주로 정리해봤어요.
             </p>

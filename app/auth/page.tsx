@@ -88,7 +88,6 @@ function AuthPageInner() {
           <span className="font-bold text-xl text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
             Voyalogue
           </span>
-          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-white/20 text-white/90 rounded-full">BETA</span>
         </div>
 
         <div className="flex flex-col gap-6 relative z-10">
@@ -126,7 +125,6 @@ function AuthPageInner() {
         <div className="lg:hidden flex items-center gap-2 mb-8">
           <Globe className="w-5 h-5 text-blue-600" />
           <span className="font-bold text-xl text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Voyalogue</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-blue-100 text-blue-600 rounded-full">BETA</span>
         </div>
 
         <motion.div

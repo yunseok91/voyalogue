@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '방콕 4박 5일 여행 코스 | 왕궁부터 야시장까지 현지인처럼',
@@ -31,6 +32,7 @@ export default function BangkokTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-4 leading-tight">
               방콕 4박 5일 여행 코스 — 왕궁, 야시장, 로컬 맛집까지 현지인처럼
             </h1>
+            <GuideDates slug="bangkok-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               방콕은 처음 가도 어렵지 않은 도시예요. BTS 지하철이 잘 되어 있고, 그랩이 잘 잡히고, 영어도 관광지 위주로는 웬만큼 통해요. 근데 의외로 헷갈리는 게 많아요. 왕궁 근처에서 "오늘 왕궁 문 닫았어요" 하고 다른 데로 유도하는 사기꾼이라든지, 툭툭 탔다가 너무 비쌌다든지. 그런 것들 미리 알고 가면 훨씬 편하게 여행할 수 있어요.
             </p>

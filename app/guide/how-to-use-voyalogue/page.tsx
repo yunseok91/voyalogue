@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: 'Voyalogue 사용 가이드 | 여행 일정 만들기부터 정산까지',
@@ -82,6 +83,7 @@ export default function HowToUseVoyaloguePage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               Voyalogue 완전 사용 가이드
             </h1>
+            <GuideDates slug="how-to-use-voyalogue" />
             <p className="text-gray-500 text-sm leading-relaxed">
               회원가입부터 여행 정산까지 Voyalogue의 모든 기능을 단계별로 안내합니다. 처음 사용하시는 분도 5분이면 기본 기능을 모두 익힐 수 있습니다.
             </p>

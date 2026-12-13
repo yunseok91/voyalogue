@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '일본 여행 완벽 가이드 2025 | Voyalogue',
@@ -31,6 +32,7 @@ export default function JapanTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               일본 여행 완벽 가이드 2025
             </h1>
+            <GuideDates slug="japan-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               일본은 한국에서 가장 가깝고 접근하기 쉬운 해외 여행지 중 하나입니다. 비자 없이 90일까지 체류할 수 있어 처음 해외여행을 준비하는 분들에게도 적합합니다. 도쿄, 오사카, 교토를 중심으로 여행 준비의 모든 것을 정리했습니다.
             </p>

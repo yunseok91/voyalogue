@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '여행자 보험 꼭 가입해야 할까 | 현실적인 가입 기준과 방법',
@@ -31,6 +32,7 @@ export default function TravelInsurancePage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 leading-tight">
               여행자 보험, 진짜 필요한지 솔직하게 따져봤습니다
             </h1>
+            <GuideDates slug="travel-insurance" />
             <p className="text-gray-500 text-sm leading-relaxed">
               여행자 보험 가입하라고 하면 귀찮고, 괜히 돈 낭비 같기도 하죠. 저도 처음엔 그랬습니다. 그런데 가입 안 했다가 아찔한 상황을 몇 번 목격하고 나서 생각이 완전히 바뀌었습니다. 여기서는 보험이 실제로 어떤 상황에서 필요한지, 뭘 어떻게 가입하면 되는지 현실적으로 정리해 드리겠습니다.
             </p>

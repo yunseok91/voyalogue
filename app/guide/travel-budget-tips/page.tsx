@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '여행 예산 계획 완벽 가이드 | 항목별 배분부터 귀국 후 정산까지',
@@ -30,6 +31,7 @@ export default function TravelBudgetTipsPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               여행 예산 계획 — 얼마가 필요하고, 어떻게 나눠야 하나
             </h1>
+            <GuideDates slug="travel-budget-tips" />
             <p className="text-gray-500 text-sm leading-relaxed">
               여행 예산 짜는 게 귀찮아서 대충 "한 100만 원 정도 들겠지" 하고 떠났다가 귀국 후 카드 명세서를 보고 당황한 경험, 한 번쯤 있을 것이다. 문제는 예산이 부족했던 게 아니라 어디서 얼마를 쓸지 미리 생각하지 않은 것이다. 항목별로 예산을 나눠두면 여행 중에 불필요한 과소비가 줄어들고, 남은 금액도 파악하기 쉬워진다.
             </p>

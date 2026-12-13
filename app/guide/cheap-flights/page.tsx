@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '항공권 싸게 사는 법 | 시기부터 앱까지 실제로 효과 있는 방법들',
@@ -31,6 +32,7 @@ export default function CheapFlightsPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               항공권 싸게 사는 법
             </h1>
+            <GuideDates slug="cheap-flights" />
             <p className="text-gray-500 text-sm leading-relaxed">
               같은 비행기, 같은 날짜인데 누군가는 15만 원에 샀고 누군가는 45만 원을 냈다. 이게 실제로 일어나는 일이다. 항공사가 좌석 가격을 실시간으로 조정하기 때문에 언제, 어디서 사느냐에 따라 가격이 완전히 달라진다. 어떻게 하면 싸게 살 수 있는지 실제로 효과 있는 방법들만 정리했다.
             </p>

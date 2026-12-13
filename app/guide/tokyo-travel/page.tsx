@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '도쿄 4박 5일 여행 코스 | 첫 도쿄 여행자를 위한 알짜 일정',
@@ -31,6 +32,7 @@ export default function TokyoTravelPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 leading-tight">
               도쿄 4박 5일 여행 코스 — 첫 방문자를 위한 알짜 실전 가이드
             </h1>
+            <GuideDates slug="tokyo-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               도쿄는 처음 가는 사람한테 약간 압도적인 도시예요. 지하철 노선도만 봐도 눈이 돌아가고, 어느 동네에서 뭘 해야 하는지 정보가 너무 많아서 오히려 헷갈리기도 하거든요. 그래서 이번 가이드는 "어디서 뭘 보고 뭘 먹는다"보다, 도쿄를 처음 여행하는 분들이 실제로 느끼는 혼란을 줄이는 데 초점을 맞췄어요. 4박 5일은 도쿄를 파악하기에 빡빡하지 않고 느슨하지도 않은 딱 적당한 일수예요.
             </p>

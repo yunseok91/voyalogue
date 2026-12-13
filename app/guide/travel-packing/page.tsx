@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '여행 짐 싸는 법 완전 정복 | Voyalogue',
@@ -37,6 +38,7 @@ export default function TravelPackingPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               여행 짐 싸는 법 완전 정복
             </h1>
+            <GuideDates slug="travel-packing" />
             <p className="text-gray-500 text-sm leading-relaxed">
               짐을 너무 많이 싸면 이동이 힘들고, 너무 적게 싸면 현지에서 당황합니다. 여행 타입과 기간에 맞게 짐을 최적화하는 방법을 정리했습니다.
             </p>

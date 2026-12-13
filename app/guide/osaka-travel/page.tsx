@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '오사카 3박 4일 여행 코스 | 처음 가도 헤매지 않는 일정 짜기',
@@ -31,6 +32,7 @@ export default function OsakaTravelPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 leading-tight">
               오사카 3박 4일 여행 코스 — 처음 가도 헤매지 않는 실전 일정
             </h1>
+            <GuideDates slug="osaka-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               오사카는 처음 일본 여행을 계획하는 분들한테 정말 적합한 도시예요. 규모가 도쿄보다 작아서 이동이 쉽고, 음식이 맛있고, 교토·나라·고베도 당일로 갔다 올 수 있거든요. 저는 처음 갔을 때 막막했던 기억이 있어서, 그 경험을 바탕으로 3박 4일 일정을 최대한 실용적으로 정리해봤습니다. 완벽한 일정이란 없지만, 적어도 어디서 뭘 먹어야 할지 모르겠다는 느낌은 없앨 수 있을 거예요.
             </p>

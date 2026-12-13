@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '유럽 여행 완벽 준비 가이드 2025 | Voyalogue',
@@ -31,6 +32,7 @@ export default function EuropeTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               유럽 여행 완벽 준비 가이드 2025
             </h1>
+            <GuideDates slug="europe-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               유럽은 많은 여행자들의 버킷리스트 1위입니다. 처음이라면 준비할 것이 많아 막막하게 느껴질 수 있지만, 핵심만 잘 챙기면 생각보다 어렵지 않습니다. 비자부터 이동 수단, 추천 도시까지 단계별로 정리했습니다.
             </p>

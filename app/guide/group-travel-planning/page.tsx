@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '여럿이 함께하는 여행 일정 짜기 | 의견 충돌 없이 계획 세우는 법',
@@ -31,6 +32,7 @@ export default function GroupTravelPlanningPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 leading-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               여럿이 함께하는 여행 일정 짜기 — 싸우지 않고 계획 세우는 법
             </h1>
+            <GuideDates slug="group-travel-planning" />
             <p className="text-gray-500 text-sm leading-relaxed">
               4명이 여행을 간다고 하면, 사실 일정 짜는 것 자체가 하나의 프로젝트입니다. 누군가는 미술관을 가고 싶고, 누군가는 해변에서 쉬고 싶고, 누군가는 맛집 투어를 하고 싶고, 또 누군가는 일정을 빡빡하게 채우는 걸 싫어하죠. 출발 전부터 의견 충돌이 생기는 이유가 여기에 있습니다. 어떻게 하면 모두가 납득하는 일정을 만들 수 있을까요?
             </p>

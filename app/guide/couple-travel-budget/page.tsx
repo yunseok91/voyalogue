@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '커플 여행 예산 계획 | 돈 때문에 싸우지 않는 여행 준비법',
@@ -31,6 +32,7 @@ export default function CoupleTravelBudgetPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 leading-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               커플 여행 예산 계획 — 돈 때문에 싸우지 않는 방법
             </h1>
+            <GuideDates slug="couple-travel-budget" />
             <p className="text-gray-500 text-sm leading-relaxed">
               커플이 함께 여행 가서 싸우는 이유 중 가장 많은 게 돈 문제라는 걸 아시나요? 여행지의 낭만과 현실 예산의 간극, 지출 기준이 다른 두 사람, 누가 얼마를 낼지에 대한 암묵적인 기대 차이 — 이것들이 여행 중에 터지면 생각보다 크게 번집니다. 미리 준비하면 충분히 피할 수 있는 문제들이에요.
             </p>

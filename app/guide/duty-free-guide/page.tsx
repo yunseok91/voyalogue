@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '면세점 이용 가이드 | 시내·공항·기내 어디서 사는 게 이득인지',
@@ -31,6 +32,7 @@ export default function DutyFreeGuidePage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 leading-tight">
               면세점이 무조건 싸다는 착각, 뭐가 진짜 이득인지 따져봤습니다
             </h1>
+            <GuideDates slug="duty-free-guide" />
             <p className="text-gray-500 text-sm leading-relaxed">
               면세점이라고 하면 뭔가 다 싸게 살 수 있을 것 같은 기대감이 생기죠. 처음 이용할 때 저도 그랬습니다. 그런데 막상 들어가서 가격표 보다 보면, 분명히 면세인데 왜 이게 한국 인터넷 최저가보다 비싸지 싶은 경우도 꽤 있어요. 면세점은 모든 걸 싸게 파는 곳이 아닙니다. 이득인 것과 아닌 것이 따로 있습니다.
             </p>

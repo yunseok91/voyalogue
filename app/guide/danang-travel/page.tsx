@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '다낭 3박 4일 여행 코스 | 바다부터 호이안까지 알차게',
@@ -31,6 +32,7 @@ export default function DanangTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-4 leading-tight">
               다낭 3박 4일 여행 코스 — 바다부터 호이안까지 알차게 돌아보는 법
             </h1>
+            <GuideDates slug="danang-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               다낭을 처음 가는 분들이 제일 많이 하는 실수가 뭔지 아세요? 너무 많이 넣는 거예요. 바나힐에 호이안에 미케비치에 오행산에 다 하루에 욱여넣으려다가 결국 이동만 하다 지쳐서 돌아오는 경우가 꽤 많아요. 저도 첫 다낭 여행이 딱 그랬거든요. 그래서 이번엔 실제로 여유 있게 다녀온 일정을 바탕으로 정리해봤습니다. 무리 없이, 그러면서도 주요 스팟은 다 챙기는 3박 4일 코스예요.
             </p>

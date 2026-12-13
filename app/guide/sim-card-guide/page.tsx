@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '해외 유심칩 vs 포켓와이파이 | 여행 전에 꼭 알아야 할 차이점',
@@ -31,6 +32,7 @@ export default function SimCardGuidePage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 leading-tight">
               해외 유심칩 vs 포켓와이파이, 둘 다 써봤는데 솔직히 말하면
             </h1>
+            <GuideDates slug="sim-card-guide" />
             <p className="text-gray-500 text-sm leading-relaxed">
               해외여행 준비할 때 통신 수단 고르는 거, 생각보다 헷갈리죠. 유심칩이 싸다는 얘기도 있고, 포켓와이파이가 편하다는 얘기도 있고. 저도 처음엔 그냥 공항에서 눈에 보이는 거 집었다가 여러 번 후회한 경험이 있습니다. 나라마다 다르고, 함께 여행하는 인원수에 따라서도 달라지거든요. 여기서는 제가 직접 써본 경험 기준으로 솔직하게 정리해 봤습니다.
             </p>

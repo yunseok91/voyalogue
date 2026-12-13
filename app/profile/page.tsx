@@ -712,7 +712,6 @@ function ProfileContent() {
               <Globe className="w-4 h-4" />
               Voyalogue v1.0.0
             </span>
-            <span className="text-xs text-gray-300">BETA</span>
           </div>
         </Section>
 

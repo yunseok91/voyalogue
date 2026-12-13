@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '제주도 2박 3일 여행 코스 | 렌트카로 동쪽부터 서쪽까지',
@@ -31,6 +32,7 @@ export default function JejuTravelPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               제주도 2박 3일 렌트카 여행 코스
             </h1>
+            <GuideDates slug="jeju-travel" />
             <p className="text-gray-500 text-sm leading-relaxed">
               제주를 처음 가는 친구한테 "뭘 먹어야 해, 어디서 자야 해"라고 물으면 열이면 열 다 다른 말을 한다. 그만큼 취향 타는 여행지긴 한데, 그래도 처음 가는 사람 기준에서 크게 실망하지 않을 코스는 어느 정도 정해져 있다. 렌트카 기준으로 2박 3일을 어떻게 짜면 알찬지 직접 다녀온 경험 바탕으로 정리해봤다.
             </p>

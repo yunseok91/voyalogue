@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '해외여행 환전 완벽 가이드 | 어디서 어떻게 해야 손해 안 봐',
@@ -31,6 +32,7 @@ export default function TravelExchangeTipsPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 mb-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               해외여행 환전 완벽 가이드
             </h1>
+            <GuideDates slug="travel-exchange-tips" />
             <p className="text-gray-500 text-sm leading-relaxed">
               해외여행 준비하면서 항공권이랑 숙소는 열심히 비교하는데, 환전은 대충 공항에서 하거나 그냥 카드 긁는 경우가 많다. 그런데 환전 방법만 바꿔도 10만 원짜리 여행에서 5,000~10,000원은 쉽게 절약된다. 규모가 커지면 그 차이도 커진다. 방법이 복잡해 보이지만 알고 보면 별거 없다.
             </p>

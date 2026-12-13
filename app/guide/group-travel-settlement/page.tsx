@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { GuideDates } from '@/components/GuideDates'
 
 export const metadata: Metadata = {
   title: '친구들이랑 해외여행, 돈 정산 어떻게 해? | 실전 방법 총정리',
@@ -31,6 +32,7 @@ export default function GroupTravelSettlementPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-4 leading-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               친구들이랑 해외여행, 돈 정산 어떻게 해?
             </h1>
+            <GuideDates slug="group-travel-settlement" />
             <p className="text-gray-500 text-sm leading-relaxed">
               여행이 끝나고 가장 먼저 하는 게 뭔지 아세요? 사진 정리가 아니에요. 카카오톡 단톡방에서 시작되는 정산 전쟁이에요. "나 얼마 내야 해?", "숙소 나 낸 거 맞지?", "공항 버스 누가 샀더라?" — 이 대화가 여행보다 더 오래 가는 경우가 많습니다. 4~5명이 함께 다녀온 여행이라면 특히 더 복잡해지죠.
             </p>

@@ -12,14 +12,25 @@ import { getDocs, collection, query, where, limit } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { TripMap, type DayGroup, DAY_COLORS } from '@/components/TripMap'
 import { TripTicketCard, type TicketRole } from '@/components/TripTicketCard'
+import { GUIDES, getGuide, type Guide } from '@/lib/guides'
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
 const NAV_LINKS = [
   { label: '기능',          href: '#features' },
+  { label: '여행 가이드',    href: '/guide' },
   { label: '후기',          href: '#reviews' },
   { label: '자주 묻는 질문', href: '#faq' },
 ]
+
+const HOME_GUIDES = ['osaka-travel', 'jeju-travel', 'danang-travel', 'cheap-flights']
+  .map(getGuide).filter((g): g is Guide => !!g)
+
+/* "6월 10일 작성" — 고친 적 있으면 수정일 */
+function guideDateLabel(g: Guide) {
+  const [, m, d] = (g.updated > g.published ? g.updated : g.published).split('-').map(Number)
+  return `${m}월 ${d}일 ${g.updated > g.published ? '수정' : '작성'}`
+}
 
 type SidebarItemType = 'flight' | 'hotel' | 'place'
 const MAP_ITEMS: { n: number; name: string; time: string; tag: string; type: SidebarItemType }[] = [
@@ -184,7 +195,12 @@ export default function LandingPage() {
           </div>
 
           <nav className="hidden md:flex items-center gap-2">
-            {navLinks.map(l => (
+            {navLinks.map(l => l.href.startsWith('/') ? (
+              <Link key={l.href} href={l.href}
+                className="h-12 px-3 inline-flex items-center text-[15px] text-gray-600 hover:text-gray-900 transition-colors">
+                {l.label}
+              </Link>
+            ) : (
               <button key={l.href} onClick={() => scrollTo(l.href.slice(1))}
                 className="h-12 px-3 text-[15px] text-gray-600 hover:text-gray-900 transition-colors">
                 {l.label}
@@ -217,7 +233,10 @@ export default function LandingPage() {
 
         {mobileOpen && (
           <div className="absolute top-full inset-x-0 bg-white border-b border-gray-200 px-4 py-3 flex flex-col">
-            {navLinks.map(l => (
+            {navLinks.map(l => l.href.startsWith('/') ? (
+              <Link key={l.href} href={l.href}
+                className="h-12 flex items-center text-[15px] text-gray-700">{l.label}</Link>
+            ) : (
               <button key={l.href} onClick={() => scrollTo(l.href.slice(1))}
                 className="h-12 text-[15px] text-gray-700 text-left">{l.label}</button>
             ))}
@@ -421,6 +440,31 @@ export default function LandingPage() {
         </div>
       </section>
       )}
+
+      {/* ── 여행 가이드 ─────────────────────────────────────────────────────── */}
+      <section id="guides" className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-16 sm:pb-20 scroll-mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-[30px] sm:text-[40px] font-black tracking-[-0.02em]">떠나기 전에 읽어보세요</h2>
+            <p className="mt-2 text-[17px] text-gray-600">여행지별 코스와 준비 팁을 정리했어요.</p>
+          </div>
+          <Link href="/guide"
+            className="h-12 px-5 inline-flex items-center rounded-full border border-gray-300 bg-white text-[15px] font-bold text-gray-800 hover:bg-gray-50 transition-colors">
+            가이드 전체 보기 ({GUIDES.length}개)
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {HOME_GUIDES.map(g => (
+            <Link key={g.slug} href={`/guide/${g.slug}`}
+              className="group bg-white rounded-3xl p-6 border border-gray-200 hover:border-gray-300 hover:shadow-sm transition flex flex-col gap-2 min-w-0">
+              <span className="self-start text-[12px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">{g.tags[1] ?? g.tags[0]}</span>
+              <h3 className="text-[17px] font-bold text-gray-900 leading-snug group-hover:underline underline-offset-4">{g.title}</h3>
+              <p className="text-[14px] text-gray-600 leading-relaxed flex-1">{g.desc}</p>
+              <p className="text-[13px] text-gray-500">{guideDateLabel(g)}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* ── 자주 묻는 질문 ─────────────────────────────────────────────────── */}
       <section id="faq" className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-16 sm:pb-20 flex flex-col lg:flex-row gap-6 lg:gap-12 scroll-mt-24">
