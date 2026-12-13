@@ -864,6 +864,33 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
     )
   }
 
+  /* 하루 보기 범례: 시간대별로 몇 번 핀인지 (핀 번호 매기는 규칙과 같게 — 특수 핀 제외, 좌표 있는 것만) */
+  const legendItems = (() => {
+    const src = dayGroups?.length
+      ? (activeDayId ? dayGroups.find(g => g.dayId === activeDayId)?.items ?? [] : [])
+      : items
+    const nums: Record<string, number[]> = {}
+    let n = 0
+    for (const i of src) {
+      if (i.markerType === 'special') continue
+      const lat = Number(i.lat), lng = Number(i.lng)
+      if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) continue
+      n++
+      const slot = SLOT_COLORS[i.timeSlot] ? i.timeSlot : '미정'
+      ;(nums[slot] ??= []).push(n)
+    }
+    return Object.keys(SLOT_COLORS)
+      .filter(slot => nums[slot]?.length)
+      .map(slot => {
+        const list = nums[slot]
+        const contiguous = list.every((v, k) => k === 0 || v === list[k - 1] + 1)
+        const label = list.length === 1 ? String(list[0])
+          : contiguous ? `${list[0]}~${list[list.length - 1]}`
+          : list.length <= 4 ? list.join(',') : `${list.slice(0, 3).join(',')}…`
+        return { slot, color: SLOT_COLORS[slot], label }
+      })
+  })()
+
   return (
     <div className="relative w-full h-full">
       <div ref={containerRef} className="w-full h-full" />
@@ -880,12 +907,13 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
           ))}
         </div>
       ) : (
-        /* 단일 Day 모드 또는 기본 — 아침/점심/저녁/미정 범례 */
-        <div className="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur-sm rounded-xl px-2.5 py-1.5 shadow-sm border border-gray-100 flex items-center gap-1.5 max-w-[calc(50%-16px)]">
-          {Object.entries(SLOT_COLORS).map(([slot, color]) => (
-            <span key={slot} className="flex items-center gap-0.5 text-[10px] font-semibold text-gray-600 whitespace-nowrap">
-              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
+        /* 단일 Day 모드 또는 기본 — 핀 색 = 시간대, 몇 번 핀이 어느 시간대인지 표시 */
+        <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm border border-gray-200 flex items-center gap-x-3 gap-y-1 flex-wrap max-w-[calc(100%-24px)]">
+          {(legendItems.length ? legendItems : Object.entries(SLOT_COLORS).map(([slot, color]) => ({ slot, color, label: '' }))).map(({ slot, color, label }) => (
+            <span key={slot} className="flex items-center gap-1 text-xs font-semibold text-gray-700 whitespace-nowrap">
+              <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: color }} />
               {slot}
+              {label && <span className="font-bold tabular-nums text-gray-900">{label}</span>}
             </span>
           ))}
         </div>
