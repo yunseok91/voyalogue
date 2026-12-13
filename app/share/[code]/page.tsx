@@ -38,6 +38,8 @@ import { SlotDropZone } from '@/components/SlotDropZone'
 import { type TimeSlot, TIME_SLOTS, SLOT_STYLES, SLOT_DOT } from '@/lib/tripSlots'
 import { InfoTooltip } from '@/components/InfoTooltip'
 import { PickGame } from '@/components/PickGame'
+import { CenterDialog, FormScreen, CloseButton, InlineConfirm, SaveButton, STICKY_SAVE } from '@/components/ui/Dialog'
+import { toast } from '@/lib/toast'
 
 /* ── 타입 (플래너와 동일) ── */
 type Category = '식사' | '장소' | '쇼핑' | '교통' | '기타'
@@ -738,16 +740,7 @@ function AddPanel({ onAdd, onClose, defaultCurrency, currencies, members, tripUi
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-50 w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:my-6" style={{ maxHeight: 'min(92dvh, 720px)' }}>
-        <div className="sm:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
-          <div className="w-10 h-1 bg-gray-200 rounded-full" />
-        </div>
-        <div className="flex items-center justify-between px-6 pt-4 sm:pt-5 pb-3 flex-shrink-0 border-b border-gray-100">
-          <h3 className="text-base font-bold text-gray-900">일정 추가</h3>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"><X className="w-4 h-4" /></button>
-        </div>
+    <FormScreen title="일정 추가" onClose={onClose} scrollBody={false}>
 
         {/* 등록 완료 화면 */}
         {showDone && (
@@ -781,8 +774,8 @@ function AddPanel({ onAdd, onClose, defaultCurrency, currencies, members, tripUi
         )}
 
         {/* form — showDone 때도 DOM 유지해 autocomplete 살려둠 */}
-        <form onSubmit={submit} className={`flex-1 flex flex-col overflow-hidden ${showDone ? 'hidden' : ''}`}>
-          <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
+        <form onSubmit={submit} className={`flex-1 min-h-0 flex flex-col overflow-hidden ${showDone ? 'hidden' : ''}`}>
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-4">
           {/* 장소명 */}
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">장소명 *</label>
@@ -930,15 +923,14 @@ function AddPanel({ onAdd, onClose, defaultCurrency, currencies, members, tripUi
             </div>
           </div>
           </div>
-          <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
+          <div className="px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-gray-100 flex-shrink-0">
             <button type="submit" disabled={!ok || uploading}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
+              className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
               {uploading && <Loader2 className="w-4 h-4 animate-spin" />}추가하기
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormScreen>
   )
 }
 
@@ -1019,18 +1011,9 @@ function EditPanel({ item, onSave, onClose, defaultCurrency, currencies, members
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-50 w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col sm:my-6" style={{ maxHeight: 'min(92dvh, 720px)' }}>
-        <div className="sm:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
-          <div className="w-10 h-1 bg-gray-200 rounded-full" />
-        </div>
-        <div className="flex items-center justify-between px-6 pt-4 sm:pt-5 pb-3 flex-shrink-0 border-b border-gray-100">
-          <h3 className="text-base font-bold text-gray-900">일정 수정</h3>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"><X className="w-4 h-4" /></button>
-        </div>
-        <form onSubmit={submit} className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
+    <FormScreen title="일정 수정" onClose={onClose} scrollBody={false}>
+        <form onSubmit={submit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">장소명 *</label>
             <input type="text" placeholder="장소명 *" value={name} onChange={e => setName(e.target.value)} autoFocus
@@ -1159,17 +1142,12 @@ function EditPanel({ item, onSave, onClose, defaultCurrency, currencies, members
             </div>
           </div>
           </div>
-          <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
-            <div className="flex gap-2">
-              <button type="button" onClick={onClose}
-                className="flex-1 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">취소</button>
-              <button type="submit" disabled={!ok || uploading}
-                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors">저장</button>
-            </div>
+          <div className="px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-gray-100 flex-shrink-0">
+            <button type="submit" disabled={!ok || uploading}
+              className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors">저장</button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormScreen>
   )
 }
 
@@ -2084,9 +2062,11 @@ export default function SharePage() {
     await updateDoc(doc(db, 'users', trip.uid, 'trips', trip.id), { dayRates: next })
   }
 
+  const [confirmLeave, setConfirmLeave] = useState(false)
+
   const handleLeaveTrip = async () => {
     if (!user || !trip) return
-    if (!window.confirm('이 여행에서 탈퇴하시겠습니까?')) return
+    setConfirmLeave(false)
     const updatedMembers = (trip.members ?? []).map(m =>
       m.id === user.uid ? { ...m, left: true } : m
     )
@@ -2339,7 +2319,7 @@ export default function SharePage() {
         onChecklistToggle={() => setShowChecklist(v => !v)}
         onReportClick={() => setShowReport(true)}
         onNoticeClick={() => setShowNotice(true)}
-        onLeaveTrip={trip.uid !== user?.uid ? handleLeaveTrip : undefined}
+        onLeaveTrip={trip.uid !== user?.uid ? () => setConfirmLeave(true) : undefined}
       />
 
       {/* ── PIN이 필요 없거나 이미 unlock된 경우는 아무것도 표시 안 함 ── */}
@@ -2874,11 +2854,11 @@ export default function SharePage() {
       {/* 정산 명세 팝업 */}
       {showSettlement && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[200]"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[200]"
           onClick={() => setShowSettlement(false)}
         >
           <div
-            className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm mx-0 sm:mx-4 shadow-2xl max-h-[85vh] flex flex-col"
+            className="bg-white rounded-3xl w-full max-w-sm shadow-2xl max-h-[85dvh] overflow-hidden flex flex-col"
             onClick={e => e.stopPropagation()}
           >
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
@@ -2896,9 +2876,9 @@ export default function SharePage() {
               </div>
               <button
                 onClick={() => setShowSettlement(false)}
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -3233,8 +3213,8 @@ export default function SharePage() {
           <div className="relative z-50 w-80 bg-white h-full shadow-2xl flex flex-col">
             <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-bold text-gray-900">여행 준비물</h3>
-              <button onClick={() => setShowChecklist(false)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
+              <button onClick={() => setShowChecklist(false)} className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-1.5">
@@ -3307,7 +3287,7 @@ export default function SharePage() {
       {showNotice && trip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowNotice(false)} />
-          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-amber-500" />
@@ -3315,9 +3295,9 @@ export default function SharePage() {
               </div>
               <button
                 onClick={() => setShowNotice(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="px-5 py-5">
@@ -3333,14 +3313,7 @@ export default function SharePage() {
 
       {/* ── 비행기 수정 모달 ── */}
       {editingFlight && (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
-          onClick={() => setEditingFlight(null)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md mx-0 sm:mx-4 shadow-2xl p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overflow-x-hidden"
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-gray-900">비행기 수정</h3>
-              <button onClick={() => setEditingFlight(null)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"><X className="w-4 h-4" /></button>
-            </div>
+        <FormScreen title="비행기 수정" onClose={() => setEditingFlight(null)} bodyClassName="px-5 pt-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-[12px] font-semibold text-gray-600">항공명 (공항 검색)</label>
               <input ref={editFlightInputRef} type="text" value={editingFlight.name}
@@ -3353,7 +3326,7 @@ export default function SharePage() {
               <div className="flex gap-2">
                 {(['inbound', 'outbound'] as const).map(t => (
                   <button key={t} type="button" onClick={() => setEditingFlight({ ...editingFlight, type: t })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-colors ${editingFlight.type === t ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600'}`}>
+                    className={`flex-1 h-12 rounded-2xl text-[15px] font-bold border transition-colors ${editingFlight.type === t ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600'}`}>
                     {t === 'inbound' ? '입국' : '출국'}
                   </button>
                 ))}
@@ -3454,22 +3427,16 @@ export default function SharePage() {
                 )
               })()}
             </div>
-            <button onClick={() => handleUpdateFlight(editingFlight)}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors">저장</button>
-          </div>
-        </div>
+            <div className={STICKY_SAVE}>
+              <button onClick={() => handleUpdateFlight(editingFlight)}
+                className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[17px] font-bold transition-colors">저장</button>
+            </div>
+        </FormScreen>
       )}
 
       {/* ── 숙소 수정 모달 ── */}
       {editingAcc && (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
-          onClick={() => setEditingAcc(null)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md mx-0 sm:mx-4 shadow-2xl p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overflow-x-hidden"
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-gray-900">숙소 수정</h3>
-              <button onClick={() => setEditingAcc(null)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"><X className="w-4 h-4" /></button>
-            </div>
+        <FormScreen title="숙소 수정" onClose={() => setEditingAcc(null)} bodyClassName="px-5 pt-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-[12px] font-semibold text-gray-600">숙소명 (숙소 검색)</label>
               <input ref={editAccInputRef} type="text" value={editingAcc.name}
@@ -3581,10 +3548,11 @@ export default function SharePage() {
                 )
               })()}
             </div>
-            <button onClick={() => handleUpdateAccommodation(editingAcc)}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors">저장</button>
-          </div>
-        </div>
+            <div className={STICKY_SAVE}>
+              <button onClick={() => handleUpdateAccommodation(editingAcc)}
+                className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[17px] font-bold transition-colors">저장</button>
+            </div>
+        </FormScreen>
       )}
 
       {showReport && user && (
@@ -3681,13 +3649,27 @@ export default function SharePage() {
       )}
 
       {/* 멤버 목록 팝업 */}
+      {confirmLeave && (
+        <CenterDialog title="이 여행에서 나갈까요?" onClose={() => setConfirmLeave(false)} maxW="max-w-sm"
+          footer={
+            <div className="flex gap-2">
+              <button onClick={() => setConfirmLeave(false)}
+                className="flex-1 h-12 rounded-2xl border border-gray-300 text-[15px] font-bold text-gray-800 hover:bg-gray-50">취소</button>
+              <button onClick={handleLeaveTrip}
+                className="flex-1 h-12 rounded-2xl bg-red-600 hover:bg-red-700 text-[15px] font-bold text-white">나가기</button>
+            </div>
+          }>
+          <p className="text-[15px] text-gray-600">초대 링크로 다시 들어올 수 있어요.</p>
+        </CenterDialog>
+      )}
+
       {showMemberPopup && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100]"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[100]"
           onClick={() => setShowMemberPopup(false)}
         >
           <div
-            className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:w-[360px] mx-0 sm:mx-4 shadow-xl overflow-hidden"
+            className="bg-white rounded-3xl w-full max-w-[360px] shadow-xl overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -3697,9 +3679,9 @@ export default function SharePage() {
               </div>
               <button
                 onClick={() => setShowMemberPopup(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="px-5 py-3 max-h-[60dvh] overflow-y-auto divide-y divide-gray-50">
@@ -3755,7 +3737,7 @@ export default function SharePage() {
             <div className="px-5 pb-5 pt-2">
               <button
                 onClick={() => setShowMemberPopup(false)}
-                className="w-full py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="w-full h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 닫기
               </button>
@@ -3786,7 +3768,7 @@ export default function SharePage() {
               {!user ? (
                 <button
                   onClick={() => router.push(`/auth?redirect=/share/${code}`)}
-                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="white" fillOpacity="0.9" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -3801,7 +3783,7 @@ export default function SharePage() {
                   <button
                     onClick={async () => { await handleJoinTrip(); setPinUnlocked(true) }}
                     disabled={joining}
-                    className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : '참여하기'}
                   </button>
@@ -3876,7 +3858,7 @@ export default function SharePage() {
               {!user ? (
                 <button
                   onClick={() => router.push(`/auth?redirect=/share/${code}`)}
-                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="white" fillOpacity="0.9" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -3890,7 +3872,7 @@ export default function SharePage() {
                 <button
                   onClick={handlePinSubmit}
                   disabled={joining || pinDigits.join('').length < 4}
-                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   {joining ? <Loader2 className="w-4 h-4 animate-spin" /> : '입장하기'}
                 </button>

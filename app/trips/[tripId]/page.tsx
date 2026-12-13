@@ -45,6 +45,8 @@ import { SlotDropZone } from '@/components/SlotDropZone'
 import { type TimeSlot, TIME_SLOTS, SLOT_STYLES, SLOT_DOT } from '@/lib/tripSlots'
 import { PickGame } from '@/components/PickGame'
 import { DrivingCostSection } from '@/components/DrivingCostSection'
+import { CenterDialog, FormScreen, CloseButton, InlineConfirm, SaveButton, STICKY_SAVE } from '@/components/ui/Dialog'
+import { toast } from '@/lib/toast'
 
 /* ── 타입 ── */
 type Category = '식사' | '장소' | '쇼핑' | '교통' | '기타'
@@ -1183,18 +1185,10 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
   const selectCls = "w-full max-w-full min-w-0 px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-700 outline-none focus:border-blue-500 bg-white"
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-50 w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[88vh]">
+    <FormScreen title="일정 추가" onClose={onClose} scrollBody={false}>
 
-        {/* 고정 헤더 */}
-        <div className="flex-shrink-0 px-6 pt-6 pb-0 flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-gray-900">일정 추가</h3>
-            <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+        {/* 고정 영역: 종류 탭 + 항목명 */}
+        <div className="flex-shrink-0 px-5 pt-4 pb-0 flex flex-col gap-4">
 
           {/* 모드 탭 */}
           <div className="flex gap-1.5 p-1 bg-gray-100 rounded-xl">
@@ -1254,7 +1248,7 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
               <button
                 type="button"
                 onClick={() => setShowDone(false)}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-sm font-bold transition-colors"
+                className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[17px] font-bold transition-colors"
               >
                 추가 등록하기
               </button>
@@ -1270,7 +1264,7 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
         )}
 
         {/* 스크롤 영역 — showDone 때도 DOM 유지해 autocomplete 살려둠 */}
-        <div className={`flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 ${showDone ? 'hidden' : ''}`}>
+        <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-5 pt-4 ${showDone ? 'hidden' : ''}`}>
         <form onSubmit={submit} className="flex flex-col gap-4" onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }}>
 
           {/* ── 비행기 폼 ── */}
@@ -1474,10 +1468,12 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
                   )}
                 </div>
               </div>
-              <button type="submit" disabled={!flightName.trim() || (!inEnabled && !outEnabled) || submitting || uploading}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-                {uploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : submitting ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : '비행기 추가'}
-              </button>
+              <div className={STICKY_SAVE}>
+                <button type="submit" disabled={!flightName.trim() || (!inEnabled && !outEnabled) || submitting || uploading}
+                  className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                  {uploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : submitting ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : '비행기 추가'}
+                </button>
+              </div>
             </>
           )}
 
@@ -1656,10 +1652,12 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
                   )}
                 </div>
               </div>
-              <button type="submit" disabled={!accName.trim() || submitting || uploading}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-                {uploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '숙소 추가'}
-              </button>
+              <div className={STICKY_SAVE}>
+                <button type="submit" disabled={!accName.trim() || submitting || uploading}
+                  className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                  {uploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '숙소 추가'}
+                </button>
+              </div>
             </>
           )}
 
@@ -1874,18 +1872,19 @@ function AddItemPanel({ onAdd, onClose, defaultCurrency, currencies, people, mem
                   )}
                 </div>
               </div>
-              <button type="submit" disabled={!ok || uploading}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-                {uploading
-                  ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</>
-                  : '추가하기'}
-              </button>
+              <div className={STICKY_SAVE}>
+                <button type="submit" disabled={!ok || uploading}
+                  className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                  {uploading
+                    ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</>
+                    : '추가하기'}
+                </button>
+              </div>
             </>
           )}
         </form>
         </div>{/* /스크롤 영역 */}
-      </div>
-    </div>
+    </FormScreen>
   )
 }
 
@@ -1959,28 +1958,8 @@ function QuickItemSheet({ item, onUpdate, onClose, currencies, uid, tripId, left
     }
   }
 
-  const panelContent = (
+  const fields = (
     <>
-      {/* 핸들 바 — 모바일만 */}
-      {!isDesktop && (
-        <div className="flex justify-center pt-2.5 pb-1">
-          <div className="w-8 h-1 rounded-full bg-gray-200" />
-        </div>
-      )}
-
-      {/* 헤더 */}
-      <div className={`flex items-center justify-between px-4 pb-3 ${isDesktop ? 'pt-4' : 'pt-2'}`}>
-        <div className="flex-1 min-w-0 mr-2">
-          <p className="text-[11px] font-semibold text-gray-400 mb-0.5">비용 · 메모 · 사진</p>
-          <p className="text-sm font-bold text-gray-900 truncate">{item.name}</p>
-        </div>
-        <button onClick={onClose}
-          className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 flex-shrink-0">
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="overflow-y-auto px-4 pb-4 flex flex-col gap-3 max-h-[55dvh]">
         {/* 비용 */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-gray-500">비용</label>
@@ -2094,19 +2073,12 @@ function QuickItemSheet({ item, onUpdate, onClose, currencies, uid, tripId, left
         </div>
         </div>{/* /사진 */}
 
-        {/* 저장 */}
-        <button
-          onClick={submit}
-          disabled={saving}
-          className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
-        >
-          {saving
-            ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />저장 중…</>
-            : '저장'}
-        </button>
-      </div>
     </>
   )
+
+  const saveLabel = saving
+    ? <span className="inline-flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />저장 중…</span>
+    : '저장'
 
   /* 데스크탑: 지도 영역 좌상단 플로팅 카드 (딤드 없음) */
   if (isDesktop) {
@@ -2120,19 +2092,37 @@ function QuickItemSheet({ item, onUpdate, onClose, currencies, uid, tripId, left
           maxHeight: `calc(100dvh - ${tabsBottom + 28}px)`,
         }}
       >
-        {panelContent}
+        <div className="flex items-center justify-between pl-4 pr-1 pt-2 pb-2">
+          <div className="flex-1 min-w-0 mr-2">
+            <p className="text-[12px] font-semibold text-gray-500 mb-0.5">비용 · 메모 · 사진</p>
+            <p className="text-[15px] font-bold text-gray-900 truncate">{item.name}</p>
+          </div>
+          <CloseButton onClick={onClose} />
+        </div>
+        <div className="overflow-y-auto px-4 pb-4 flex flex-col gap-3">
+          {fields}
+          <button
+            onClick={submit}
+            disabled={saving}
+            className="w-full h-12 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
+          >
+            {saveLabel}
+          </button>
+        </div>
       </div>
     )
   }
 
-  /* 모바일: 딤드 + 바텀 시트 (일정 탭 유지) */
+  /* 모바일: 전체 화면 (위 취소·제목, 아래 저장 고정) */
   return (
-    <div className="fixed inset-0 z-30 flex flex-col justify-end lg:hidden">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-t-2xl shadow-2xl flex flex-col">
-        {panelContent}
-      </div>
-    </div>
+    <FormScreen
+      title={item.name}
+      onClose={onClose}
+      bodyClassName="px-5 py-4 flex flex-col gap-4"
+      footer={<SaveButton onClick={submit} disabled={saving}>{saveLabel}</SaveButton>}
+    >
+      {fields}
+    </FormScreen>
   )
 }
 
@@ -2149,6 +2139,8 @@ function EditItemPanel({ item, onUpdate, onDelete, onClose, currencies, people, 
   tripId:    string
 }) {
   const { avatarColor, avatarHexColor, user: authUser, resolvedPhotoURL } = useAuthStore()
+  const formRef = useRef<HTMLFormElement>(null)
+  const [confirmDel, setConfirmDel] = useState(false)
   const [name,           setName]           = useState(item.name)
   const [timeSlot,       setTimeSlot]       = useState<TimeSlot>(item.timeSlot)
   const [startTime,      setStartTime]      = useState(item.startTime ?? '')
@@ -2256,24 +2248,15 @@ function EditItemPanel({ item, onUpdate, onDelete, onClose, currencies, people, 
       onClose()
     } catch (err) {
       console.error('[EditItemPanel] 저장 실패', err)
-      alert('저장에 실패했습니다. 다시 시도해 주세요.')
+      toast.error('저장하지 못했어요', { action: { label: '다시 저장', onClick: () => formRef.current?.requestSubmit() } })
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-50 w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden">
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 flex-shrink-0 bg-white">
-          <h3 className="text-base font-bold text-gray-900">일정 수정</h3>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="overflow-y-auto px-6 pb-6">
-        <form onSubmit={submit} className="flex flex-col gap-4">
+    <FormScreen title="일정 수정" onClose={onClose} bodyClassName="px-5 pt-4">
+        <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <label className="text-[12px] font-semibold text-gray-600">
               장소명 {lat !== 0 && lng !== 0 && <span className="text-blue-500 font-normal">위치 확인됨</span>}
@@ -2492,26 +2475,35 @@ function EditItemPanel({ item, onUpdate, onDelete, onClose, currencies, people, 
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => { onDelete(item.id); onClose() }}
-              className="flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 text-sm font-semibold transition-colors flex-shrink-0"
-            >
-              <Trash2 className="w-4 h-4" />
-              삭제
-            </button>
-            <button type="submit" disabled={!ok || saving}
-              className="flex-1 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-              {saving
-                ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />저장 중…</>
-                : '저장'}
-            </button>
+          <div className={STICKY_SAVE}>
+            {confirmDel ? (
+              <InlineConfirm
+                className="-mx-5 -mt-3 mb-0 border-t-0"
+                title="이 일정을 삭제할까요?"
+                onCancel={() => setConfirmDel(false)}
+                onConfirm={() => { onDelete(item.id); onClose() }}
+              />
+            ) : (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDel(true)}
+                  className="flex items-center justify-center gap-1.5 px-5 h-14 rounded-2xl border border-red-200 text-red-600 hover:bg-red-50 text-[16px] font-bold transition-colors flex-shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  삭제
+                </button>
+                <button type="submit" disabled={!ok || saving}
+                  className="flex-1 h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                  {saving
+                    ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />저장 중…</>
+                    : '저장'}
+                </button>
+              </div>
+            )}
           </div>
         </form>
-        </div>
-      </div>
-    </div>
+    </FormScreen>
   )
 }
 
@@ -2557,6 +2549,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
   const [noticeComposing, setNoticeComposing] = useState(false)
   const [noticeEditId,    setNoticeEditId]    = useState<string | null>(null)
   const [noticeInput,     setNoticeInput]     = useState('')
+  const [confirmNoticeId, setConfirmNoticeId] = useState<string | null>(null)
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null)
   const [mobileTab,     setMobileTab]     = useState<'schedule' | 'map'>('schedule')
   const [mapMounted,    setMapMounted]    = useState(false)  // lazy mount — 처음 지도 탭 열릴 때 true
   const [isDesktop,     setIsDesktop]     = useState(false)  // window >= 1024, reactive to resize
@@ -3469,7 +3463,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       setMovingItem(null)
     } catch (err) {
       console.error('[handleMoveToDay] 이동 실패', err)
-      alert('일정 이동에 실패했습니다. 다시 시도해 주세요.')
+      toast.error('옮기지 못했어요', { action: { label: '다시 옮기기', onClick: () => handleMoveToDay(item, targetDayId) } })
     } finally {
       setMovingBusy(false)
     }
@@ -3856,7 +3850,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       setMeta({ ...meta, flights })
       setEditingFlight(null)
     } catch {
-      alert('저장에 실패했습니다. 다시 시도해 주세요.')
+      toast.error('저장하지 못했어요', { action: { label: '다시 저장', onClick: () => handleUpdateFlight(updated) } })
     } finally {
       setEditPhotoUploading(false)
     }
@@ -3889,7 +3883,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       setMeta({ ...meta, accommodations })
       setEditingAcc(null)
     } catch {
-      alert('저장에 실패했습니다. 다시 시도해 주세요.')
+      toast.error('저장하지 못했어요', { action: { label: '다시 저장', onClick: () => handleUpdateAccommodation(updated) } })
     } finally {
       setEditPhotoUploading(false)
     }
@@ -3944,7 +3938,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
   const removeMember = async (id: string) => {
     if (!meta) return
-    if (!window.confirm('멤버를 삭제하시겠습니까?')) return
+    setConfirmRemoveId(null)
     const removed = meta.members.find(m => m.id === id)
     const members = meta.members.filter(m => m.id !== id)
     await updateDoc(doc(db, 'users', uid, 'trips', tripId), { members })
@@ -4335,7 +4329,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
               </div>
               <button
                 onClick={() => { setShowWelcome(false); if (pendingTreasurer) { setPendingTreasurer(false); setShowTreasurerPrompt(true) } }}
-                className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-2xl text-sm transition-colors"
+                className="w-full h-12 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-2xl text-[15px] transition-colors"
               >
                 일정 만들러 가기
               </button>
@@ -4353,7 +4347,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       {/* ── 총무 뽑기 입장 배너 (방장 제외 멤버) ── */}
       {pickActive && !showPick && meta && (
         <div className="fixed bottom-20 inset-x-0 z-[120] flex justify-center px-4">
-          <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-violet-200 px-4 py-3.5 flex items-center gap-3 animate-slide-up">
+          <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-violet-200 px-4 py-3.5 flex items-center gap-3 animate-slide-up">
             <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
               <PickIcon className="w-5 h-5 text-violet-600" />
             </div>
@@ -4400,7 +4394,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       {/* ── 운전자 뽑기 입장 배너 ── */}
       {driverPickActive && !showDriverPick && meta && (
         <div className="fixed bottom-20 inset-x-0 z-[120] flex justify-center px-4">
-          <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-emerald-200 px-4 py-3.5 flex items-center gap-3 animate-slide-up">
+          <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-emerald-200 px-4 py-3.5 flex items-center gap-3 animate-slide-up">
             <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
               <Car className="w-5 h-5 text-emerald-600" />
             </div>
@@ -4444,8 +4438,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
       {/* ── 총무 지정 프롬프트 ── */}
       {showTreasurerPrompt && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 pb-8 sm:pb-4" style={{ background: 'rgba(0,0,0,0.45)' }}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.45)' }}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden break-keep">
             <div className="px-6 pt-7 pb-6 flex flex-col gap-5">
               <div className="flex items-start gap-4">
                 <div className="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center flex-shrink-0">
@@ -4463,13 +4457,13 @@ function PlannerContent({ tripId }: { tripId: string }) {
               <div className="flex gap-2.5">
                 <button
                   onClick={() => setShowTreasurerPrompt(false)}
-                  className="flex-1 py-3 border border-gray-200 text-gray-600 font-semibold rounded-2xl text-sm hover:bg-gray-50 transition-colors"
+                  className="flex-1 h-12 border border-gray-300 text-gray-800 font-bold rounded-2xl text-[15px] hover:bg-gray-50 transition-colors"
                 >
                   나중에
                 </button>
                 <button
                   onClick={() => { setShowTreasurerPrompt(false); setShowMembers(true) }}
-                  className="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl text-sm transition-colors"
+                  className="flex-1 h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl text-[15px] transition-colors"
                 >
                   멤버 관리 열기
                 </button>
@@ -4656,11 +4650,11 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
         <div className="flex lg:hidden border-t border-gray-100">
           <button onClick={() => setMobileTab('schedule')}
-            className={`flex-1 py-2 text-xs font-semibold transition-colors ${mobileTab === 'schedule' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
+            className={`flex-1 h-12 text-[15px] font-bold transition-colors ${mobileTab === 'schedule' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
             일정
           </button>
           <button onClick={() => { setMobileTab('map'); setMapMounted(true) }}
-            className={`flex-1 py-2 text-xs font-semibold transition-colors flex items-center justify-center gap-1 ${mobileTab === 'map' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
+            className={`flex-1 h-12 text-[15px] font-bold transition-colors flex items-center justify-center gap-1.5 ${mobileTab === 'map' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
             <Map className="w-3.5 h-3.5" /> 지도
           </button>
         </div>
@@ -5214,15 +5208,10 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
       {/* ── 멤버 관리 모달 ── */}
       {showMembers && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100]"
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[100]"
           onClick={() => setShowMembers(false)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-[500px] sm:mx-4 shadow-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col"
+          <div className="bg-white rounded-3xl w-full max-w-[500px] shadow-2xl max-h-[85dvh] overflow-hidden flex flex-col"
             onClick={e => e.stopPropagation()}>
-
-            {/* 모바일 드래그 핸들 */}
-            <div className="sm:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
-              <div className="w-10 h-1 rounded-full bg-gray-200" />
-            </div>
 
             {/* 헤더 */}
             <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
@@ -5239,8 +5228,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 </p>
               </div>
               <button onClick={() => setShowMembers(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 flex-shrink-0">
-                <X className="w-4 h-4" />
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -5283,7 +5272,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 const initialHex = m.hexColor ?? (effectiveColorIdx !== undefined ? CLAY[effectiveColorIdx].base : '#4A90E8')
                 const ringC = effectiveHex ?? (effectiveColorIdx !== undefined ? CLAY[effectiveColorIdx % CLAY.length].base : undefined)
                 return (
-                  <div key={m.id} className={`flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-gray-50/80 group transition-colors ${m.left ? 'opacity-50' : ''}`}>
+                  <div key={m.id} className={`rounded-2xl overflow-hidden ${confirmRemoveId === m.id ? 'ring-1 ring-red-200' : ''}`}>
+                  <div className={`flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-gray-50/80 group transition-colors ${m.left ? 'opacity-50' : ''}`}>
                     {/* 아바타 */}
                     {m.role !== 'owner' ? (
                       <div className="relative flex-shrink-0">
@@ -5416,12 +5406,20 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
                     <div className="flex items-center gap-1 flex-shrink-0">
                       {m.role !== 'owner' && !m.left && (
-                        <button onClick={() => removeMember(m.id)}
-                          className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 text-gray-400 hover:text-red-400 transition-colors">
-                          <X className="w-3.5 h-3.5" />
+                        <button onClick={() => setConfirmRemoveId(m.id)} aria-label={`${m.name} 삭제`}
+                          className="w-12 h-12 -mr-2 rounded-xl flex items-center justify-center hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors">
+                          <X className="w-5 h-5" />
                         </button>
                       )}
                     </div>
+                  </div>
+                  {confirmRemoveId === m.id && (
+                    <InlineConfirm
+                      title={`${m.name}님을 이 여행에서 뺄까요?`}
+                      onCancel={() => setConfirmRemoveId(null)}
+                      onConfirm={() => removeMember(m.id)}
+                    />
+                  )}
                   </div>
                 )
               })}
@@ -5567,8 +5565,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
           <div className="relative z-50 w-full sm:w-80 bg-white h-full shadow-2xl flex flex-col">
             <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-bold text-gray-900">여행 준비물</h3>
-              <button onClick={() => setChecklist(false)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
+              <button onClick={() => setChecklist(false)} className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-1.5">
@@ -5578,13 +5576,13 @@ function PlannerContent({ tripId }: { tripId: string }) {
                   <div className="flex gap-2 w-full">
                     <button
                       onClick={() => loadChecklistDefaults('domestic')}
-                      className="flex-1 py-2.5 rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-colors"
+                      className="flex-1 h-12 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-colors"
                     >
                       🇰🇷 국내 여행
                     </button>
                     <button
                       onClick={() => loadChecklistDefaults('overseas')}
-                      className="flex-1 py-2.5 rounded-xl border-2 border-violet-200 bg-violet-50 text-violet-700 text-xs font-bold hover:bg-violet-100 transition-colors"
+                      className="flex-1 h-12 rounded-2xl border-2 border-violet-200 bg-violet-50 text-violet-700 text-xs font-bold hover:bg-violet-100 transition-colors"
                     >
                       ✈️ 해외 여행
                     </button>
@@ -5662,7 +5660,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
             className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => { if (!noticeComposing && !noticeEditId) { setShowNotice(false) } }}
           />
-          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col h-[560px] max-h-[85dvh]">
+          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px] max-h-[85dvh]">
 
             {/* 헤더 */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
@@ -5684,9 +5682,9 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 )}
                 <button
                   onClick={() => { setShowNotice(false); setNoticeComposing(false); setNoticeEditId(null) }}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+                  className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -5750,7 +5748,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
                       }
                       setNoticeInput('')
                     }}
-                    className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="flex-1 h-12 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl text-[15px] font-bold transition-colors"
                   >
                     저장
                   </button>
@@ -5807,25 +5805,37 @@ function PlannerContent({ tripId }: { tripId: string }) {
                             <div className="flex items-center gap-1 flex-shrink-0">
                               <button
                                 onClick={() => { setNoticeEditId(n.id); setNoticeInput(n.content); setNoticeComposing(false) }}
-                                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
-                                title="수정"
+                                className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                                aria-label="수정"
                               >
-                                <Pencil className="w-3.5 h-3.5" />
+                                <Pencil className="w-4 h-4" />
                               </button>
                               <button
-                                onClick={async () => {
-                                  if (!confirm('이 공지를 삭제할까요?')) return
-                                  await deleteDoc(doc(db, 'users', uid, 'trips', tripId, 'notices', n.id))
-                                  setNotices(prev => prev.filter(x => x.id !== n.id))
-                                }}
-                                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
-                                title="삭제"
+                                onClick={() => setConfirmNoticeId(n.id)}
+                                className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                                aria-label="삭제"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
                           )}
                         </div>
+                        {confirmNoticeId === n.id && (
+                          <InlineConfirm
+                            className="-mx-5 -mb-4 mt-3"
+                            title="이 공지를 삭제할까요?"
+                            onCancel={() => setConfirmNoticeId(null)}
+                            onConfirm={async () => {
+                              setConfirmNoticeId(null)
+                              try {
+                                await deleteDoc(doc(db, 'users', uid, 'trips', tripId, 'notices', n.id))
+                                setNotices(prev => prev.filter(x => x.id !== n.id))
+                              } catch {
+                                toast.error('삭제하지 못했어요')
+                              }
+                            }}
+                          />
+                        )}
                       </li>
                     )
                   })}
@@ -5902,9 +5912,9 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
       {/* ── 참여 인원이 다른 장소 안내 팝업 ── */}
       {showUnevenModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[200]"
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[200]"
           onClick={() => setShowUnevenModal(false)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm mx-0 sm:mx-4 shadow-2xl max-h-[90dvh] flex flex-col"
+          <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl max-h-[85dvh] overflow-hidden flex flex-col"
             onClick={e => e.stopPropagation()}>
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
               <div>
@@ -5913,8 +5923,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
                   전체 {meta?.members?.filter(m => !m.left).length ?? 0}명 중 일부만 참여하는 일정이에요
                 </p>
               </div>
-              <button onClick={() => setShowUnevenModal(false)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
+              <button onClick={() => setShowUnevenModal(false)} className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="overflow-y-auto px-6 py-4 flex flex-col gap-2">
@@ -5941,7 +5951,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
             <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
               <button
                 onClick={() => { handleResetAllParticipants(); setShowUnevenModal(false) }}
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors"
+                className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[15px] font-bold transition-colors"
               >
                 전체 일정 전원으로 초기화
               </button>
@@ -5952,9 +5962,9 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
       {/* ── 정산 명세 팝업 ── */}
       {showSettlement && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[200]"
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[200]"
           onClick={() => setShowSettlement(false)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm mx-0 sm:mx-4 shadow-2xl max-h-[90dvh] flex flex-col"
+          <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl max-h-[85dvh] overflow-hidden flex flex-col"
             onClick={e => e.stopPropagation()}>
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
               <div>
@@ -5970,8 +5980,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 )}
               </div>
               <button onClick={() => setShowSettlement(false)}
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500">
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="px-6 py-4 flex flex-col gap-3 overflow-y-auto flex-1 min-h-0">
@@ -6357,16 +6367,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
       )}
       {/* ── 비행기 수정 모달 ── */}
       {editingFlight && (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
-          onClick={() => setEditingFlight(null)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md mx-0 sm:mx-4 shadow-2xl p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overflow-x-hidden"
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-gray-900">비행기 수정</h3>
-              <button onClick={() => setEditingFlight(null)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <FormScreen title="비행기 수정" onClose={() => setEditingFlight(null)} bodyClassName="px-5 pt-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-[12px] font-semibold text-gray-600">항공명 (공항 검색)</label>
               <input ref={editFlightInputRef} type="text" value={editingFlight.name}
@@ -6380,7 +6381,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 {(['inbound', 'outbound'] as const).map(t => (
                   <button key={t} type="button"
                     onClick={() => setEditingFlight({ ...editingFlight, type: t })}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-colors ${editingFlight.type === t ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600'}`}>
+                    className={`flex-1 h-12 rounded-2xl text-[15px] font-bold border transition-colors ${editingFlight.type === t ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600'}`}>
                     {t === 'inbound' ? '입국' : '출국'}
                   </button>
                 ))}
@@ -6548,26 +6549,18 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 )}
               </div>
             </div>
-            <button onClick={() => handleUpdateFlight(editingFlight)} disabled={editPhotoUploading}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-              {editPhotoUploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '저장'}
-            </button>
-          </div>
-        </div>
+            <div className={STICKY_SAVE}>
+              <button onClick={() => handleUpdateFlight(editingFlight)} disabled={editPhotoUploading}
+                className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                {editPhotoUploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '저장'}
+              </button>
+            </div>
+        </FormScreen>
       )}
 
       {/* ── 숙소 수정 모달 ── */}
       {editingAcc && (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm"
-          onClick={() => setEditingAcc(null)}>
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md mx-0 sm:mx-4 shadow-2xl p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overflow-x-hidden"
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-gray-900">숙소 수정</h3>
-              <button onClick={() => setEditingAcc(null)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <FormScreen title="숙소 수정" onClose={() => setEditingAcc(null)} bodyClassName="px-5 pt-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-[12px] font-semibold text-gray-600">
                 숙소명 (숙소 검색)
@@ -6753,12 +6746,13 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 )}
               </div>
             </div>
-            <button onClick={() => handleUpdateAccommodation(editingAcc)} disabled={editPhotoUploading}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
-              {editPhotoUploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '저장'}
-            </button>
-          </div>
-        </div>
+            <div className={STICKY_SAVE}>
+              <button onClick={() => handleUpdateAccommodation(editingAcc)} disabled={editPhotoUploading}
+                className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-2xl text-[17px] font-bold transition-colors flex items-center justify-center gap-2">
+                {editPhotoUploading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />업로드 중…</> : '저장'}
+              </button>
+            </div>
+        </FormScreen>
       )}
 
       {showReport && user && (
@@ -6796,23 +6790,21 @@ function PlannerContent({ tripId }: { tripId: string }) {
       {/* Day 이동 모달 */}
       {movingItem && meta && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
           onClick={() => !movingBusy && setMovingItem(null)}
         >
           <div
-            className="w-full max-w-md bg-white rounded-t-2xl px-5 pt-5 pb-8 safe-area-inset-bottom"
+            className="w-full max-w-md bg-white rounded-3xl pl-5 pr-3 pt-2 pb-5 shadow-2xl break-keep"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-xs text-gray-400 mb-0.5">이동할 Day 선택</p>
-                <p className="text-sm font-bold text-gray-800 truncate max-w-[240px]">{movingItem.name}</p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="min-w-0">
+                <p className="text-[17px] font-bold text-gray-900">이동할 Day 선택</p>
+                <p className="text-[14px] text-gray-500 truncate">{movingItem.name}</p>
               </div>
-              <button onClick={() => !movingBusy && setMovingItem(null)} disabled={movingBusy} className="p-1.5 rounded-full hover:bg-gray-100 disabled:opacity-40">
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
+              <CloseButton onClick={() => !movingBusy && setMovingItem(null)} />
             </div>
-            <div className="flex flex-col gap-2 max-h-72 overflow-y-auto">
+            <div className="flex flex-col gap-2 max-h-[60dvh] overflow-y-auto pr-2">
               {days.map(day => {
                 const isCurrent = activeDay?.dayId === day.dayId
                 return (
@@ -6820,15 +6812,15 @@ function PlannerContent({ tripId }: { tripId: string }) {
                     key={day.dayId}
                     disabled={isCurrent || movingBusy}
                     onClick={() => handleMoveToDay(movingItem, day.dayId)}
-                    className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-semibold transition-all disabled:opacity-50 ${
+                    className={`flex items-center justify-between gap-2 px-4 min-h-[52px] rounded-xl border text-[15px] font-semibold transition-all disabled:opacity-50 ${
                       isCurrent
                         ? 'border-blue-300 bg-blue-50 text-blue-600 cursor-default'
                         : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50/40 active:bg-blue-100'
                     }`}
                   >
                     <span>{day.label || `Day ${days.indexOf(day) + 1}`}</span>
-                    {day.date && <span className="text-xs text-gray-400 font-normal">{day.date}</span>}
-                    {isCurrent && <span className="text-[11px] text-blue-400 font-normal">현재</span>}
+                    {day.date && <span className="text-[13px] text-gray-500 font-normal">{day.date}</span>}
+                    {isCurrent && <span className="text-[13px] text-blue-500 font-semibold">현재</span>}
                   </button>
                 )
               })}

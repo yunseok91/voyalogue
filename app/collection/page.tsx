@@ -249,7 +249,7 @@ function CollectionContent() {
       {/* 삭제 확인 모달 */}
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 flex flex-col gap-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full mx-4 p-6 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <h3 className="text-base font-bold text-gray-900">삭제 예정으로 이동할까요?</h3>
               <p className="text-sm font-semibold text-amber-600">24시간 이내 복원 가능합니다</p>
@@ -262,14 +262,14 @@ function CollectionContent() {
               <button
                 onClick={() => setConfirmDelete(null)}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
               >
                 취소
               </button>
               <button
                 onClick={() => handleDeleteCountry(confirmDelete)}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 text-sm font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-60"
+                className="flex-1 h-12 rounded-2xl bg-red-600 text-[15px] font-bold text-white hover:bg-red-700 transition-colors disabled:opacity-60"
               >
                 {deleting ? '삭제 중…' : '삭제'}
               </button>

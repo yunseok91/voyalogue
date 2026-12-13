@@ -399,6 +399,7 @@ function ProfileContent() {
   const [deleteInput, setDeleteInput] = useState('')
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [deleteError,   setDeleteError]   = useState('')
+  const [deleteDone,    setDeleteDone]    = useState(false)
 
   const handleDeleteAccount = async () => {
     if (!user || deleteInput !== '탈퇴') return
@@ -419,9 +420,8 @@ function ProfileContent() {
         status:      'pending',
         requestedAt: serverTimestamp(),
       })
-      setShowDelete(false)
       setDeleteInput('')
-      alert('탈퇴 신청이 접수됐어요.\n운영팀이 확인 후 2~3일 내 처리해 드립니다.')
+      setDeleteDone(true)
     } catch {
       setDeleteError('탈퇴 신청 중 오류가 발생했습니다. 다시 시도해주세요.')
     } finally { setDeleteLoading(false) }
@@ -727,15 +727,15 @@ function ProfileContent() {
 
       {/* ── 로그아웃 확인 모달 ── */}
       {showLogout && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[100]" onClick={() => setShowLogout(false)}>
-          <div className="bg-white rounded-2xl p-6 w-[320px] mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" onClick={() => setShowLogout(false)}>
+          <div className="bg-white rounded-3xl p-6 w-full max-w-[340px] shadow-xl break-keep" onClick={e => e.stopPropagation()}>
             <h3 className="text-base font-bold text-gray-900 mb-1">로그아웃</h3>
             <p className="text-sm text-gray-500 mb-5">정말 로그아웃 하시겠습니까?</p>
             <div className="flex gap-2">
-              <button onClick={() => setShowLogout(false)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+              <button onClick={() => setShowLogout(false)} className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors">
                 아니오
               </button>
-              <button onClick={handleLogout} className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors">
+              <button onClick={handleLogout} className="flex-1 h-12 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-[15px] font-bold transition-colors">
                 예
               </button>
             </div>
@@ -745,8 +745,20 @@ function ProfileContent() {
 
       {/* ── 계정 탈퇴 확인 모달 ── */}
       {showDelete && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[100]" onClick={() => { setShowDelete(false); setDeleteInput(''); setDeleteError('') }}>
-          <div className="bg-white rounded-2xl p-6 w-[360px] mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" onClick={() => { setShowDelete(false); setDeleteInput(''); setDeleteError(''); setDeleteDone(false) }}>
+          <div className="bg-white rounded-3xl p-6 w-full max-w-[360px] shadow-xl break-keep" onClick={e => e.stopPropagation()}>
+            {deleteDone ? (
+              <>
+                <h3 className="text-[17px] font-bold text-gray-900 mb-1">탈퇴 신청을 받았어요</h3>
+                <p className="text-[15px] text-gray-600 mb-5">운영팀이 확인 후 2~3일 안에 처리해요.</p>
+                <button
+                  onClick={() => { setShowDelete(false); setDeleteDone(false) }}
+                  className="w-full h-12 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white text-[15px] font-bold transition-colors"
+                >
+                  닫기
+                </button>
+              </>
+            ) : (<>
             <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mb-4">
               <Trash2 className="w-5 h-5 text-red-500" />
             </div>
@@ -766,14 +778,14 @@ function ProfileContent() {
             <div className="flex gap-2">
               <button
                 onClick={() => { setShowDelete(false); setDeleteInput(''); setDeleteError('') }}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 취소
               </button>
               <button
                 onClick={handleDeleteAccount}
                 disabled={deleteInput !== '탈퇴' || deleteLoading}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors disabled:opacity-40 flex items-center justify-center"
+                className="flex-1 h-12 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-[15px] font-bold transition-colors disabled:opacity-40 flex items-center justify-center"
               >
                 {deleteLoading
                   ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -781,6 +793,7 @@ function ProfileContent() {
                 }
               </button>
             </div>
+            </>)}
           </div>
         </div>
       )}

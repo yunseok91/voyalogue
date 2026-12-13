@@ -20,6 +20,8 @@ import { PersonAvatar, CLAY } from '@/components/PersonAvatar'
 import { TripTicketCard, type TicketRole } from '@/components/TripTicketCard'
 import { ServiceRatingModal } from '@/components/ServiceRatingModal'
 import { PWAInstallBanner } from '@/components/PWAInstallBanner'
+import { CenterDialog, CloseButton, InlineConfirm } from '@/components/ui/Dialog'
+import { toast } from '@/lib/toast'
 
 /* ── 타입 ── */
 type TripStatus  = 'ongoing' | 'upcoming' | 'done'
@@ -172,7 +174,7 @@ function AnnouncementModal() {
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-[440px] bg-white rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-[440px] bg-white rounded-3xl shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
         {/* 상단 컬러 스트라이프 */}
@@ -266,7 +268,7 @@ function AdminMessageModal() {
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-[2px] px-4">
-      <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden">
         <div className="h-1.5 bg-violet-500" />
         {/* 헤더 */}
         <div className="flex items-start gap-3 px-6 pt-5 pb-3">
@@ -293,13 +295,13 @@ function AdminMessageModal() {
           <div className="flex gap-2">
             <button
               onClick={handleDismiss}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-500 bg-white border border-gray-200 hover:bg-gray-100 transition-colors"
+              className="flex-1 h-12 rounded-2xl text-[15px] font-bold text-gray-500 bg-white border border-gray-200 hover:bg-gray-100 transition-colors"
             >
               나중에 볼게요
             </button>
             <button
               onClick={handleConfirm}
-              className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 transition-colors"
+              className="flex-1 h-12 rounded-2xl text-[15px] font-bold text-white bg-violet-600 hover:bg-violet-700 transition-colors"
             >
               확인했어요 ✓
             </button>
@@ -342,6 +344,7 @@ function TripsContent() {
   const [showReport,  setShowReport]  = useState(false)
   const [memberPopupTrip, setMemberPopupTrip] = useState<Trip | null>(null)
   const [copyingId,   setCopyingId]   = useState<string | null>(null)
+  const [confirmCard, setConfirmCard] = useState<{ id: string; kind: 'delete' | 'leave' } | null>(null)
   const [showReview,  setShowReview]  = useState(false)
 
 
@@ -530,10 +533,11 @@ function TripsContent() {
     }
   }
 
-  const handleLeaveInvited = async (e: React.MouseEvent, trip: InvitedTrip) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (!user || !confirm('이 여행에서 탈퇴하시겠습니까?')) return
+  const handleLeaveInvited = async (e: React.MouseEvent | undefined, trip: InvitedTrip) => {
+    e?.preventDefault()
+    e?.stopPropagation()
+    if (!user) return
+    setConfirmCard(null)
 
     setInvitedTrips(prev => prev.filter(t => t.id !== trip.id))
 
@@ -550,12 +554,12 @@ function TripsContent() {
     } catch { /* silent */ }
   }
 
-  const handleDelete = async (e: React.MouseEvent, tripId: string) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const handleDelete = async (e: React.MouseEvent | undefined, tripId: string) => {
+    e?.preventDefault()
+    e?.stopPropagation()
     if (!user) return
 
-    if (!window.confirm('여행을 삭제하시겠습니까?\n24시간 후에 완전히 삭제됩니다.')) return
+    setConfirmCard(null)
 
     const now = Date.now()
     /* 로컬 상태 즉시 딤 처리 */
@@ -596,8 +600,6 @@ function TripsContent() {
     e.preventDefault()
     e.stopPropagation()
     if (!user || copyingId) return
-
-    if (!window.confirm('여행을 복제하시겠습니까?')) return
 
     setCopyingId(trip.id)
     try {
@@ -640,8 +642,11 @@ function TripsContent() {
       }
       await batch.commit()
 
+      toast('여행을 복제했어요')
       router.push(`/trips/${newTripRef.id}`)
-    } catch { /* silent */ } finally {
+    } catch {
+      toast.error('복제하지 못했어요')
+    } finally {
       setCopyingId(null)
     }
   }
@@ -888,11 +893,19 @@ function TripsContent() {
                           <button onClick={e => handleCopyTrip(e, trip)} title="복사" aria-label="복사" disabled={copyingId === trip.id} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm flex items-center justify-center">
                             {copyingId === trip.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
                           </button>
-                          <button onClick={e => handleDelete(e, trip.id)} title="삭제" aria-label="삭제"
+                          <button onClick={e => { e.preventDefault(); e.stopPropagation(); setConfirmCard({ id: trip.id, kind: 'delete' }) }} title="삭제" aria-label="삭제"
                             className="w-9 h-9 rounded-full bg-red-500/85 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
+                      ) : null}
+                      footer={confirmCard?.id === trip.id && confirmCard.kind === 'delete' ? (
+                        <InlineConfirm
+                          title="이 여행을 삭제할까요?"
+                          desc="24시간 안에는 되돌릴 수 있어요."
+                          onCancel={() => setConfirmCard(null)}
+                          onConfirm={() => handleDelete(undefined, trip.id)}
+                        />
                       ) : null}
                       overlay={isPending ? (
                         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 pointer-events-auto">
@@ -1003,11 +1016,20 @@ function TripsContent() {
                       extraChips={<span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white">초대받음</span>}
                       coverTopRight={!isPending ? (
                         <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
-                          <button onClick={e => handleLeaveInvited(e, trip)} title="여행 나가기" aria-label="여행 나가기"
+                          <button onClick={e => { e.preventDefault(); e.stopPropagation(); setConfirmCard({ id: trip.id, kind: 'leave' }) }} title="여행 나가기" aria-label="여행 나가기"
                             className="w-9 h-9 rounded-full bg-red-500/85 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
                             <LogOut className="w-4 h-4" />
                           </button>
                         </div>
+                      ) : null}
+                      footer={confirmCard?.id === trip.id && confirmCard.kind === 'leave' ? (
+                        <InlineConfirm
+                          title="이 여행에서 나갈까요?"
+                          desc="초대 링크로 다시 들어올 수 있어요."
+                          confirmLabel="나가기"
+                          onCancel={() => setConfirmCard(null)}
+                          onConfirm={() => handleLeaveInvited(undefined, trip)}
+                        />
                       ) : null}
                       overlay={isPending ? (
                         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2">
@@ -1148,7 +1170,7 @@ function TripsContent() {
             <div className="px-5 pb-5 pt-2">
               <button
                 onClick={() => setMemberPopupTrip(null)}
-                className="w-full py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="w-full h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 닫기
               </button>

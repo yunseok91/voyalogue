@@ -105,7 +105,7 @@ export function NotificationBell() {
     {/* 운영자 메시지 모달 */}
     {adminModal && (
       <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-[2px] px-4">
-        <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div className="w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden">
           <div className="h-1.5 bg-violet-500" />
           <div className="flex items-start justify-between px-6 pt-5 pb-3">
             <div className="flex items-start gap-3">

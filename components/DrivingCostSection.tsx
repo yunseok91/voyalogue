@@ -302,9 +302,9 @@ export function DrivingCostSection({
 
       {/* ── 팝업 모달 ── */}
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-          <div className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[88vh]">
+        <div className="fixed inset-0 z-[200] flex sm:items-center sm:justify-center sm:p-4">
+          <div className="hidden sm:block absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
+          <div className="relative w-full h-full sm:h-auto sm:max-w-lg bg-white sm:rounded-3xl sm:shadow-2xl flex flex-col sm:max-h-[88dvh] overflow-hidden pt-[env(safe-area-inset-top)] sm:pt-0">
 
             {/* 헤더 */}
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
@@ -315,10 +315,10 @@ export function DrivingCostSection({
                 <h3 className="text-base font-bold text-gray-900">운전 경비</h3>
               </div>
               <button
-                onClick={() => setOpen(false)}
-                className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-gray-100 transition-colors"
+                onClick={() => setOpen(false)} aria-label="닫기"
+                className="w-12 h-12 -mr-2 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors"
               >
-                <X className="w-4 h-4 text-gray-500" />
+                <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
 

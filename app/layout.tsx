@@ -4,6 +4,7 @@ import { AuthProvider } from '@/components/AuthProvider'
 import { InAppBrowserGate } from '@/components/InAppBrowserGate'
 import { GoogleAnalytics } from '@/components/GoogleAnalytics'
 import { OnboardingBanner } from '@/components/OnboardingBanner'
+import { Toaster } from '@/components/Toaster'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://voyalogue.vercel.app'
 
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             {children}
             <OnboardingBanner />
+            <Toaster />
           </AuthProvider>
         </InAppBrowserGate>
       </body>

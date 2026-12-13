@@ -87,9 +87,9 @@ export function ReportModal({ user, onClose }: Props) {
               <h3 className="text-base font-bold text-gray-900">문의 / 버그 신고</h3>
               <button
                 onClick={onClose}
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -137,14 +137,14 @@ export function ReportModal({ user, onClose }: Props) {
             <div className="flex gap-2 mt-5">
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 취소
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={submitting || detail.trim().length < 5}
-                className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors disabled:opacity-50 flex items-center justify-center"
+                className="flex-1 h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-bold transition-colors disabled:opacity-50 flex items-center justify-center"
               >
                 {submitting
                   ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

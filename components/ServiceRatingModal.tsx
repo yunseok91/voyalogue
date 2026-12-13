@@ -140,13 +140,13 @@ export function ServiceRatingModal({ onClose }: Props) {
 
             <div className="flex gap-2">
               <button onClick={onClose}
-                className="flex-1 py-2.5 rounded-2xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors">
                 나중에
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={rating === 0 || saving}
-                className="flex-1 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-bold transition-colors"
+                className="flex-1 h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-[15px] font-bold transition-colors"
               >
                 {saving ? '저장 중…' : isEdit ? '수정 완료' : '후기 등록'}
               </button>

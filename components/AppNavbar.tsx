@@ -222,13 +222,13 @@ export function AppNavbar({
             <div className="flex gap-2">
               <button
                 onClick={() => setShowLogoutConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 아니오
               </button>
               <button
                 onClick={handleLogout}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
+                className="flex-1 h-12 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-[15px] font-bold transition-colors"
               >
                 예
               </button>

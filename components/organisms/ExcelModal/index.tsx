@@ -222,15 +222,10 @@ export function ExcelModal({
   const invitedTrips = trips.filter(t =>  t.isInvited)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-[200] flex sm:items-center sm:justify-center sm:p-4">
+      <div className="hidden sm:block absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative z-10 w-full sm:max-w-[520px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-
-        {/* 모바일 핸들 */}
-        <div className="sm:hidden flex justify-center pt-3 pb-1 flex-shrink-0">
-          <div className="w-10 h-1 rounded-full bg-gray-200" />
-        </div>
+      <div className="relative z-10 w-full h-full sm:h-auto sm:max-w-[520px] bg-white sm:rounded-3xl sm:shadow-2xl overflow-hidden flex flex-col pt-[env(safe-area-inset-top)] sm:pt-0">
 
         {/* ── 헤더 ── */}
         <div className="px-6 pt-3 sm:pt-6 pb-4 flex-shrink-0">
@@ -246,15 +241,15 @@ export function ExcelModal({
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+              className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         {/* ── 콘텐츠 ── */}
-        <div className="overflow-y-auto px-6 pb-4 flex flex-col gap-4 max-h-[65svh]">
+        <div className="flex-1 min-h-0 sm:flex-none overflow-y-auto px-6 pb-4 flex flex-col gap-4 sm:max-h-[65svh]">
 
           {/* 시트 구조 안내 */}
           <div className="bg-blue-50 rounded-2xl p-4 flex flex-col gap-2">

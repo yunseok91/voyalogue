@@ -356,9 +356,9 @@ export function TripNavbar({
               <span className="font-bold text-gray-900 text-sm">메뉴</span>
               <button
                 onClick={closeMenu}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+                className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 

@@ -887,8 +887,8 @@ export function AiTripPlanner({ onClose }: Props) {
 
   /* ── 렌더링 ── */
   return (
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full sm:w-[520px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[96dvh] sm:max-h-[90dvh] min-h-[520px]">
+    <div className="fixed inset-0 z-[200] flex sm:items-center sm:justify-center bg-white sm:bg-black/50 sm:backdrop-blur-sm sm:p-4">
+      <div className="w-full h-full sm:h-auto sm:w-[520px] bg-white sm:rounded-3xl sm:shadow-2xl flex flex-col sm:max-h-[90dvh] sm:min-h-[520px] pt-[env(safe-area-inset-top)] sm:pt-0">
 
         {/* 헤더 */}
         <div className="flex items-center justify-between px-5 pt-5 pb-4 flex-shrink-0">
@@ -906,8 +906,8 @@ export function AiTripPlanner({ onClose }: Props) {
               )}
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="닫기" className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors">
+            <X className="w-5 h-5" />
           </button>
         </div>
 

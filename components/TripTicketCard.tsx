@@ -64,6 +64,7 @@ interface Props {
   extraChips?:   ReactNode        // 상태 칩 옆에 붙는 칩 (샘플 등)
   coverTopRight?: ReactNode        // 수정·삭제 버튼 등
   overlay?:      ReactNode         // 삭제 예정 덮개
+  footer?:       ReactNode         // 카드 아래 펼침 (삭제 확인 등)
   dim?:          boolean           // 지난 여행
   highlight?:    boolean           // 여행중 테두리
   onMembersClick?: () => void
@@ -72,7 +73,7 @@ interface Props {
 export function TripTicketCard({
   city, title, startDate, endDate, nightsLabel, days, status, coverStyle, textDark,
   members, roles, notchColor = '#F8FAFC', size = 'md',
-  extraChips, coverTopRight, overlay, dim, highlight, onMembersClick,
+  extraChips, coverTopRight, overlay, footer, dim, highlight, onMembersClick,
 }: Props) {
   const [cityName, country = ''] = city.split(',').map(s => s.trim())
   const cd   = ticketCountdown(status, startDate, days)
@@ -169,6 +170,7 @@ export function TripTicketCard({
         </div>
       )}
 
+      {footer}
       {overlay}
     </div>
   )

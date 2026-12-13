@@ -397,7 +397,7 @@ export function PickGame({ tripId, ownerUid, myUid, members, onClose, onAssign, 
               {isHost && (
                 <button
                   onClick={handleAssign}
-                  className={`w-full py-3 rounded-xl ${resultBtnCls} text-white text-sm font-bold transition-colors`}
+                  className={`w-full h-12 rounded-2xl ${resultBtnCls} text-white text-[15px] font-bold transition-colors`}
                 >
                   {isTreasurer && pick.result === ownerUid ? '확인' : `${roleLabel}로 지정하기`}
                 </button>
