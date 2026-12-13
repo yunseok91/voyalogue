@@ -11,6 +11,7 @@ import { ServiceRatingModal } from '@/components/ServiceRatingModal'
 import { getDocs, collection, query, where, limit } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { TripMap, type DayGroup, DAY_COLORS } from '@/components/TripMap'
+import { TripTicketCard, type TicketRole } from '@/components/TripTicketCard'
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +55,20 @@ const DEMO_DAY_GROUPS: DayGroup[] = [
     ],
   },
 ]
+
+/* 히어로에 흐르는 예시 여행 카드 — start: 오늘 기준 며칠 뒤 출발 */
+const HERO_TRIPS: { city: string; title: string; start: number; days: number; cover: string; members: string; role: TicketRole; tilt: number }[] = [
+  { city: '도쿄, 일본',   title: '먹방 도쿄',       start: 12,  days: 4, cover: 'linear-gradient(160deg,#1E3A8A,#2563EB 55%,#60A5FA)', members: '지민현수', role: 'owner',     tilt: -2 },
+  { city: '제주',         title: '가족 렌터카 여행', start: -1,  days: 3, cover: 'linear-gradient(160deg,#9A3412,#F97316 60%,#FDBA74)', members: '엄아동',   role: 'driver',    tilt: 1.5 },
+  { city: '파리, 프랑스', title: '미술관 투어',      start: 48,  days: 7, cover: 'linear-gradient(160deg,#5B21B6,#7C3AED 55%,#C4B5FD)', members: '수아',     role: 'treasurer', tilt: -1 },
+  { city: '다낭, 베트남', title: '아이랑 리조트',    start: 80,  days: 5, cover: 'linear-gradient(160deg,#0F766E,#14B8A6 60%,#99F6E4)', members: '엄아빠',   role: 'guest',     tilt: 2 },
+  { city: '방콕, 태국',   title: '야시장 투어',      start: 59,  days: 5, cover: 'linear-gradient(160deg,#BE123C,#F43F5E 60%,#FDA4AF)', members: '지현',     role: 'owner',     tilt: -1.5 },
+  { city: '오사카, 일본', title: '유니버설 + 교토',  start: 139, days: 4, cover: 'linear-gradient(160deg,#4338CA,#6366F1 60%,#A5B4FC)', members: '민수현지우', role: 'treasurer', tilt: 1 },
+]
+function heroDay(offset: number) {
+  const t = new Date(); t.setDate(t.getDate() + offset)
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+}
 
 const SETTLE_SAMPLE = [
   { name: '지수', amount: '+42,300원' },
@@ -100,6 +115,9 @@ export default function LandingPage() {
   const [mobileOpen,    setMobileOpen]    = useState(false)
   const [showRating,    setShowRating]    = useState(false)
   const [liveReviews,   setLiveReviews]   = useState<LiveReview[] | null>(null)
+  /* 히어로 예시 카드의 D-day는 오늘 기준이라 브라우저에서만 그림 (미리 만든 페이지와 날짜 어긋남 방지) */
+  const [heroReady,     setHeroReady]     = useState(false)
+  useEffect(() => { setHeroReady(true) }, [])
   const { user, resolvedPhotoURL } = useAuthStore()
 
   useEffect(() => {
@@ -211,32 +229,62 @@ export default function LandingPage() {
       </header>
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="pt-[72px]">
+      <section className="relative pt-[72px] overflow-hidden">
+        {/* 비행기가 점선 따라 날아감 (움직임 줄이기 설정이면 숨김) */}
+        <svg aria-hidden="true" className="absolute left-0 top-[120px] w-full h-[200px] pointer-events-none motion-reduce:hidden" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice">
+          <path d="M-40 140 C 300 -20, 700 240, 1480 30" stroke="#93C5FD" strokeWidth="2" strokeDasharray="2 10" strokeLinecap="round" fill="none" />
+          <g>
+            <path d="M14 10.7V9.3L8 5.6V1.6a1 1 0 0 0-2 0v4L0 9.3v1.4l6-1.8v3.6l-1.5 1.1v1.1L7 14l2.5.7v-1.1L8 12.5V8.9z" fill="#2563EB" transform="translate(-14,-16) scale(2) rotate(90 7 8)" />
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" path="M-40 140 C 300 -20, 700 240, 1480 30" />
+          </g>
+        </svg>
+
         <motion.div
-          className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10 flex flex-col items-center text-center gap-6"
+          className="relative max-w-[1200px] mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-10 flex flex-col items-center text-center gap-6"
           initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}>
           <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-[13px] font-bold text-gray-700">
             AI 일정 · 지도 · 정산을 한 곳에서
           </span>
-          <h1 className="text-[42px] sm:text-6xl lg:text-[76px] font-black leading-[1.08] tracking-[-0.03em]">
-            여행 일정은<br /><span className="text-blue-600">같이 짜야죠.</span>
+          <h1 className="text-[52px] sm:text-[84px] lg:text-[112px] font-black leading-[1.1] tracking-[-0.045em]">
+            <span className="sr-only">도쿄, 파리, 제주, 다낭 </span>
+            <span aria-hidden="true" className="inline-block h-[1.1em] overflow-hidden align-bottom text-blue-600">
+              <span className="hero-roll flex flex-col">
+                {['도쿄', '파리', '제주', '다낭', '도쿄'].map((c, i) => <span key={i} className="h-[1.1em]">{c}</span>)}
+              </span>
+            </span>{' '}여행,<br />같이 짜요.
           </h1>
           <p className="max-w-[560px] text-[17px] sm:text-lg leading-relaxed text-gray-600">
             어디 갈지만 정하면 AI가 날짜별 초안을 짜요. 지도에서 동선을 고치고, 링크로 친구를 부르고, 끝나면 정산까지.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
             <Link href={startHref}
-              className="inline-flex items-center justify-center h-[52px] px-7 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-base transition-colors">
+              className="inline-flex items-center justify-center h-14 px-8 rounded-full bg-gray-900 hover:bg-gray-800 text-white font-bold text-[17px] transition-colors">
               {startLabel}
             </Link>
             <button onClick={() => scrollTo('demo')}
-              className="inline-flex items-center justify-center h-[52px] px-7 rounded-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold text-base transition-colors">
+              className="inline-flex items-center justify-center h-14 px-8 rounded-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold text-[17px] transition-colors">
               예시 일정 보기
             </button>
           </div>
           <p className="text-[13px] text-gray-500">구글 계정으로 바로 시작 · 카드 등록 없음</p>
         </motion.div>
+
+        {/* 실제 "내 여행" 카드와 같은 카드가 옆으로 흘러감 — 내용은 예시 */}
+        <div aria-hidden="true" className="relative pt-6 pb-16 min-h-[300px] [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <div className="hero-marquee flex gap-5 w-max px-2.5">
+            {heroReady && [...HERO_TRIPS, ...HERO_TRIPS].map((t, i) => (
+              <div key={i} className="w-[280px] sm:w-[300px] flex-shrink-0 py-2" style={{ transform: `rotate(${t.tilt}deg)` }}>
+                <TripTicketCard size="sm" city={t.city} title={t.title}
+                  startDate={heroDay(t.start)} endDate={heroDay(t.start + t.days - 1)}
+                  nightsLabel={t.days === 1 ? '당일치기' : `${t.days - 1}박 ${t.days}일`} days={t.days}
+                  status={t.start <= 0 ? 'ongoing' : 'upcoming'}
+                  coverStyle={{ background: t.cover }} members={t.members.split('').map((n, k) => ({ id: n + k, name: n }))}
+                  roles={[t.role]} notchColor="#F6F7F9" />
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ── 예시 일정 + 실제 지도 ───────────────────────────────────────────── */}

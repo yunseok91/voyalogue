@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { MapPin, ChevronLeft, ChevronRight, Trash2, Palette, X, Info, Zap, Wrench, Crown, User, ChevronDown, Edit2, Users, Wallet, Car, LogOut, Copy, Loader2, Megaphone } from 'lucide-react'
+import { MapPin, ChevronLeft, ChevronRight, Trash2, Palette, X, Info, Zap, Wrench, Crown, User, ChevronDown, Edit2, Users, LogOut, Copy, Loader2, Megaphone } from 'lucide-react'
 import { collection, orderBy, query, where, doc, deleteDoc, getDocs, updateDoc, getDoc, addDoc, serverTimestamp, writeBatch, setDoc, onSnapshot } from 'firebase/firestore'
 import type { Timestamp } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
@@ -17,6 +17,7 @@ import { gradientStyle, parseGradientHex } from '@/lib/tripGradient'
 import { generateCode } from '@/lib/inviteCode'
 import { useScrollLock } from '@/hooks/useScrollLock'
 import { PersonAvatar, CLAY } from '@/components/PersonAvatar'
+import { TripTicketCard, type TicketRole } from '@/components/TripTicketCard'
 import { ServiceRatingModal } from '@/components/ServiceRatingModal'
 import { PWAInstallBanner } from '@/components/PWAInstallBanner'
 
@@ -90,20 +91,20 @@ const PAGE_SIZE   = 9
 const TODAY       = new Date()
 const STATUS_ORDER: Record<TripStatus, number> = { ongoing: 0, upcoming: 1, done: 2 }
 
+/* 날짜는 한국 기준 그날 하루 전체로 비교 — new Date('YYYY-MM-DD')는 UTC 자정(한국 오전 9시)이라
+   마지막 날 오후에 '지난 여행'으로 바뀌던 문제가 있었음 */
+function localDay(d: string) {
+  const [y, m, day] = d.split('-').map(Number)
+  return new Date(y, (m || 1) - 1, day || 1)
+}
 function getStatus(trip: Trip): TripStatus {
-  const s = new Date(trip.startDate), e = new Date(trip.endDate)
-  if (TODAY >= s && TODAY <= e) return 'ongoing'
+  const s = localDay(trip.startDate)
+  const e = localDay(trip.endDate); e.setDate(e.getDate() + 1)   // 마지막 날 자정까지
+  if (TODAY >= s && TODAY < e) return 'ongoing'
   if (TODAY < s) return 'upcoming'
   return 'done'
 }
 
-function getDday(startDate: string) {
-  return Math.ceil((new Date(startDate).getTime() - TODAY.getTime()) / 86400000)
-}
-
-function formatRange(start: string, end: string) {
-  return `${start.replace(/-/g, '.')} ~ ${end.replace(/-/g, '.')}`
-}
 
 function pageNums(current: number, total: number): (number | '…')[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
@@ -318,6 +319,12 @@ function parseTripCountry(city: string): string {
 /* ── 내부 컴포넌트 ── */
 function TripsContent() {
   const { user, resolvedPhotoURL } = useAuthStore()
+  /* 카드에 보여줄 같이 가는 사람 — 나간 사람 빼고, 내 사진은 최신 프로필로 */
+  const cardMembers = (t: Trip) => (t.members ?? [])
+    .filter(m => !m.left)
+    .map(m => m.id === user?.uid
+      ? { ...m, photoURL: resolvedPhotoURL || user.photoURL || m.photoURL, name: user.displayName ?? m.name }
+      : m)
   const searchParams = useSearchParams()
   const router       = useRouter()
   const countryFilter = searchParams.get('country') ?? null
@@ -333,7 +340,7 @@ function TripsContent() {
   const [seedLoading, setSeedLoading] = useState(false)
   const [editTarget,  setEditTarget]  = useState<Trip | null>(null)
   const [showReport,  setShowReport]  = useState(false)
-  const [memberPopupTrip, setMemberPopupTrip] = useState<InvitedTrip | null>(null)
+  const [memberPopupTrip, setMemberPopupTrip] = useState<Trip | null>(null)
   const [copyingId,   setCopyingId]   = useState<string | null>(null)
   const [showReview,  setShowReview]  = useState(false)
 
@@ -831,9 +838,6 @@ function TripsContent() {
               {currentTrips.map(trip => {
                 const isOngoing  = trip.status === 'ongoing'
                 const isUpcoming = trip.status === 'upcoming'
-                const badge = isOngoing  ? '여행중'
-                            : isUpcoming ? `D-${getDday(trip.startDate)}`
-                            :              '완료'
                 const isPending   = !!trip.pendingDelete
                 const isDone      = !isOngoing && !isUpcoming && !isPending
                 const deletedAtMs = trip.deletedAt?.toMillis() ?? Date.now()
@@ -849,113 +853,61 @@ function TripsContent() {
                   : { background: gradientStyle(trip.gradient) }
 
                 const nightsLabel = trip.nights === 0 ? '당일치기' : `${trip.nights}박 ${trip.days}일`
-                const dateRange   = formatRange(trip.startDate, trip.endDate)
 
                 return (
                   <div
                     key={trip.id}
-                    className={`group relative bg-white rounded-2xl overflow-hidden border transition-all duration-200 ${
-                      isPending
-                        ? 'border-red-100 opacity-50 grayscale pointer-events-none'
-                        : isDone
-                        ? 'cursor-pointer border-gray-100 shadow-sm opacity-70 hover:opacity-100 hover:shadow-xl hover:-translate-y-0.5'
-                        : isOngoing
-                        ? 'cursor-pointer border-green-200 ring-2 ring-green-300/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5'
-                        : 'cursor-pointer border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-0.5'
+                    className={`group relative transition-all duration-200 ${
+                      isPending ? 'opacity-50 grayscale pointer-events-none'
+                      : `cursor-pointer hover:-translate-y-0.5 ${isDone ? 'opacity-80 hover:opacity-100' : ''}`
                     }`}
                     onClick={isPending ? undefined : () => window.location.href = `/trips/${trip.id}`}
                   >
-                    {/* 이미지 영역 */}
-                    <div className="relative h-[180px] sm:h-[196px] overflow-hidden">
-                      <div className="absolute inset-0" style={{
-                        ...cardBgStyle,
-                        ...(isDone ? { filter: 'grayscale(50%) brightness(0.8)' } : {}),
-                      }} />
-
-                      {/* 여행중 배지 — 좌상단 */}
-                      {isOngoing && (
-                        <div className="absolute top-3 left-3 z-10">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-green-500 text-white shadow-sm">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse flex-shrink-0" />
-                            여행중
-                          </span>
-                        </div>
-                      )}
-                      {trip.isSample && (
-                        <div className="absolute top-3 left-3 z-10 ml-[80px]">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/40 text-white backdrop-blur-sm">샘플</span>
-                        </div>
-                      )}
-
-                      {/* 컨트롤 버튼 — hover 시 우상단 */}
-                      {!isPending && (
-                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                    <TripTicketCard
+                      city={trip.city} title={trip.title} startDate={trip.startDate} endDate={trip.endDate}
+                      nightsLabel={nightsLabel} days={trip.days} status={trip.status}
+                      coverStyle={cardBgStyle} textDark={!hasCover && trip.textDark}
+                      members={cardMembers(trip)} roles={['owner']}
+                      dim={isDone} highlight={isOngoing}
+                      onMembersClick={() => setMemberPopupTrip(trip)}
+                      extraChips={trip.isSample ? <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-black/40 text-white backdrop-blur-sm">샘플</span> : null}
+                      coverTopRight={!isPending ? (
+                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                           {!hasCover && (
-                            <label onClick={e => e.stopPropagation()} className="cursor-pointer relative flex" title="색상 변경">
+                            <label onClick={e => e.stopPropagation()} className="cursor-pointer relative flex" title="색상 변경" aria-label="색상 변경">
                               <input type="color" defaultValue={parseGradientHex(trip.gradient).from}
                                 onChange={e => handleColorApply(e.target.value, trip.id)}
                                 style={{ position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
                               />
-                              <div className="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm flex items-center justify-center">
-                                <Palette className="w-3.5 h-3.5" />
-                              </div>
+                              <div className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm flex items-center justify-center"><Palette className="w-4 h-4" /></div>
                             </label>
                           )}
-                          <button onClick={e => openCardEdit(e, trip)} title="수정"
-                            className="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm flex items-center justify-center">
-                            <Edit2 className="w-3.5 h-3.5" />
+                          <button onClick={e => openCardEdit(e, trip)} title="수정" aria-label="수정" className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm flex items-center justify-center">
+                            <Edit2 className="w-4 h-4" />
                           </button>
-                          <button onClick={e => handleCopyTrip(e, trip)} title="복사" disabled={copyingId === trip.id}
-                            className="w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 text-white backdrop-blur-sm flex items-center justify-center">
-                            {copyingId === trip.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
+                          <button onClick={e => handleCopyTrip(e, trip)} title="복사" aria-label="복사" disabled={copyingId === trip.id} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm flex items-center justify-center">
+                            {copyingId === trip.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
                           </button>
-                          <button onClick={e => handleDelete(e, trip.id)} title="삭제"
-                            className="w-7 h-7 rounded-full bg-red-500/80 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
-                            <Trash2 className="w-3.5 h-3.5" />
+                          <button onClick={e => handleDelete(e, trip.id)} title="삭제" aria-label="삭제"
+                            className="w-9 h-9 rounded-full bg-red-500/85 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
-                      )}
-                    </div>
-
-                    {/* 정보 바 — 흰 배경 */}
-                    <div className="px-4 py-3.5">
-                      <p className="font-bold text-[15px] text-gray-900 leading-tight truncate" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                        {trip.title || trip.city}
-                      </p>
-                      {trip.title && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">{trip.city}</p>
-                      )}
-                      <div className="flex items-center justify-between mt-2 gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-gray-700">{nightsLabel}</p>
-                          <p className="text-[11px] text-gray-400 mt-0.5">{dateRange}</p>
+                      ) : null}
+                      overlay={isPending ? (
+                        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 pointer-events-auto">
+                          <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-red-500 text-white shadow-md">{remainHours}시간 후 삭제</span>
+                          <button onClick={e => handleRestore(e, trip.id)}
+                            className="min-h-[40px] text-sm font-bold px-5 rounded-full bg-white text-gray-800 hover:bg-gray-50 shadow-lg transition-all">
+                            복원하기
+                          </button>
                         </div>
-                        {isPending
-                          ? <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-500 flex-shrink-0">삭제 예정</span>
-                          : isUpcoming
-                          ? <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 flex-shrink-0">{badge}</span>
-                          : isDone
-                          ? <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-400 flex-shrink-0">완료</span>
-                          : null
-                        }
-                      </div>
-                    </div>
-
-                    {/* 삭제 예정 오버레이 */}
-                    {isPending && (
-                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 pointer-events-auto">
-                        <span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-500 text-white shadow-md">{remainHours}시간 후 삭제</span>
-                        <button onClick={e => handleRestore(e, trip.id)}
-                          className="text-[11px] font-bold px-4 py-1.5 rounded-full bg-white text-gray-800 hover:bg-gray-50 shadow-lg transition-all">
-                          복원하기
-                        </button>
-                      </div>
-                    )}
+                      ) : null}
+                    />
                   </div>
                 )
               })}
             </div>
-
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-1">
                 <button onClick={() => handlePage(page - 1)} disabled={page === 1}
@@ -1011,19 +963,8 @@ function TripsContent() {
                 const isOngoing  = trip.status === 'ongoing'
                 const isUpcoming = trip.status === 'upcoming'
                 const isDone = !isOngoing && !isUpcoming
-                const badge = isOngoing  ? '여행중'
-                            : isUpcoming ? `D-${getDday(trip.startDate)}`
-                            :              '완료'
                 const isTreasurer   = trip.myRole === 'treasurer'
                 const myIsDriver    = !!(trip as InvitedTrip).myIsDriver
-                const activeMembers = (trip.members ?? []).filter(m => !m.left)
-                const visibleMembers = activeMembers
-                  .slice(0, 4)
-                  .map(m => m.id === user?.uid
-                    ? { ...m, photoURL: resolvedPhotoURL || user.photoURL || m.photoURL, name: user.displayName ?? m.name }
-                    : m
-                  )
-                const extraCount  = Math.max(0, activeMembers.length - 4)
                 const isPending   = !!trip.pendingDelete
                 const deletedAtMs = trip.deletedAt?.toMillis() ?? Date.now()
                 const remainHours = Math.max(1, Math.ceil(((deletedAtMs + 24 * 60 * 60 * 1000) - Date.now()) / (60 * 60 * 1000)))
@@ -1036,117 +977,45 @@ function TripsContent() {
                       backgroundPosition: `center ${trip.coverPhotoPosition ?? 50}%`,
                     }
                   : { background: gradientStyle(trip.gradient) }
+                const roles: TicketRole[] = [
+                  ...(isTreasurer ? ['treasurer' as const] : []),
+                  ...(myIsDriver ? ['driver' as const] : []),
+                ]
 
                 const nightsLabel = trip.nights === 0 ? '당일치기' : `${trip.nights}박 ${trip.days}일`
-                const dateRange   = formatRange(trip.startDate, trip.endDate)
 
                 return (
                   <div
                     key={trip.id}
-                    className={`group relative bg-white rounded-2xl overflow-hidden border transition-all duration-200 ${
-                      isPending
-                        ? 'border-red-100 opacity-50 grayscale pointer-events-none'
-                        : isDone
-                        ? 'cursor-pointer border-gray-100 shadow-sm opacity-70 hover:opacity-100 hover:shadow-xl hover:-translate-y-0.5'
-                        : isOngoing
-                        ? 'cursor-pointer border-green-200 ring-2 ring-green-300/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5'
-                        : 'cursor-pointer border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-0.5'
+                    className={`group relative transition-all duration-200 ${
+                      isPending ? 'opacity-50 grayscale pointer-events-none'
+                      : `cursor-pointer hover:-translate-y-0.5 ${isDone ? 'opacity-80 hover:opacity-100' : ''}`
                     }`}
                     onClick={!isPending ? () => window.location.href = `/share/${trip.viewCode}` : undefined}
                   >
-                    {/* 이미지 영역 */}
-                    <div className="relative h-[180px] sm:h-[196px] overflow-hidden">
-                      <div className="absolute inset-0" style={{
-                        ...invBgStyle,
-                        ...(isDone ? { filter: 'grayscale(50%) brightness(0.8)' } : {}),
-                      }} />
-
-                      {/* 여행중 배지 — 좌상단 */}
-                      {isOngoing && (
-                        <div className="absolute top-3 left-3 z-10">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-green-500 text-white shadow-sm">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse flex-shrink-0" />
-                            여행중
-                          </span>
-                        </div>
-                      )}
-
-                      {/* 역할 배지 — 좌상단 (여행중 아닐 때) */}
-                      {!isOngoing && (
-                        <div className="absolute top-3 left-3 z-10 flex items-center gap-1">
-                          {isTreasurer && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/90 text-white backdrop-blur-sm">
-                              <Wallet className="w-2.5 h-2.5" />총무
-                            </span>
-                          )}
-                          {myIsDriver && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/90 text-white backdrop-blur-sm">
-                              <Car className="w-2.5 h-2.5" />운전자
-                            </span>
-                          )}
-                          {!isTreasurer && !myIsDriver && (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-white/90">게스트</span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* 탈퇴 버튼 — 우상단 hover */}
-                      {!isPending && (
-                        <div className="absolute top-2.5 right-2.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                          <button onClick={e => handleLeaveInvited(e, trip)} title="여행 탈퇴"
-                            className="w-7 h-7 rounded-full bg-red-500/80 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
-                            <LogOut className="w-3.5 h-3.5" />
+                    <TripTicketCard
+                      city={trip.city} title={trip.title} startDate={trip.startDate} endDate={trip.endDate}
+                      nightsLabel={nightsLabel} days={trip.days} status={trip.status}
+                      coverStyle={invBgStyle} textDark={!hasCover && trip.textDark}
+                      members={cardMembers(trip)} roles={roles.length ? roles : ['guest']}
+                      dim={isDone} highlight={isOngoing}
+                      onMembersClick={() => setMemberPopupTrip(trip)}
+                      extraChips={<span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white">초대받음</span>}
+                      coverTopRight={!isPending ? (
+                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                          <button onClick={e => handleLeaveInvited(e, trip)} title="여행 나가기" aria-label="여행 나가기"
+                            className="w-9 h-9 rounded-full bg-red-500/85 hover:bg-red-500 text-white backdrop-blur-sm flex items-center justify-center">
+                            <LogOut className="w-4 h-4" />
                           </button>
                         </div>
-                      )}
-                    </div>
-
-                    {/* 정보 바 — 흰 배경 */}
-                    <div className="px-4 py-3.5">
-                      <p className="font-bold text-[15px] text-gray-900 leading-tight truncate" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                        {trip.title || trip.city}
-                      </p>
-                      {trip.title && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate">{trip.city}</p>
-                      )}
-                      <div className="flex items-center justify-between mt-2 gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-semibold text-gray-700 flex-shrink-0">{nightsLabel}</p>
-                            {visibleMembers.length > 0 && (
-                              <button onClick={e => { e.preventDefault(); e.stopPropagation(); setMemberPopupTrip(trip) }}
-                                className="flex items-center hover:opacity-80 transition-opacity flex-shrink-0">
-                                <div className="flex -space-x-1">
-                                  {visibleMembers.map(m => (
-                                    <PersonAvatar key={m.id} name={m.name ?? '?'} photoURL={m.photoURL} size={18} stacked ringColor="white" />
-                                  ))}
-                                  {extraCount > 0 && (
-                                    <div className="w-[18px] h-[18px] rounded-full bg-gray-200 border border-white flex items-center justify-center text-[8px] font-bold text-gray-500">+{extraCount}</div>
-                                  )}
-                                </div>
-                              </button>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-gray-400 mt-0.5">{dateRange}</p>
+                      ) : null}
+                      overlay={isPending ? (
+                        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2">
+                          <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-red-500 text-white shadow-md">{remainHours}시간 후 삭제</span>
+                          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/90 text-gray-700 shadow">방장이 여행을 삭제했어요</span>
                         </div>
-                        {isPending
-                          ? <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-500 flex-shrink-0">삭제 예정</span>
-                          : isUpcoming
-                          ? <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 flex-shrink-0">{badge}</span>
-                          : isDone
-                          ? <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-400 flex-shrink-0">완료</span>
-                          : null
-                        }
-                      </div>
-                    </div>
-
-                    {/* 삭제 예정 오버레이 */}
-                    {isPending && (
-                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2">
-                        <span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-500 text-white shadow-md">{remainHours}시간 후 삭제</span>
-                        <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/90 text-gray-600 shadow">방장이 여행을 삭제했습니다</span>
-                      </div>
-                    )}
+                      ) : null}
+                    />
                   </div>
                 )
               })}
@@ -1227,27 +1096,28 @@ function TripsContent() {
       {/* 초대받은 여행 멤버 목록 팝업 */}
       {memberPopupTrip && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100]"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[100]"
           onClick={() => setMemberPopupTrip(null)}
         >
           <div
-            className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:w-[360px] mx-0 sm:mx-4 shadow-xl overflow-hidden"
+            className="bg-white rounded-2xl w-full max-w-[360px] shadow-xl overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <div>
                 <p className="text-sm font-bold text-gray-900">{memberPopupTrip.title || memberPopupTrip.city}</p>
-                <p className="text-xs text-gray-400 mt-0.5">여행 멤버 {memberPopupTrip.members?.length ?? 0}명</p>
+                <p className="text-xs text-gray-400 mt-0.5">같이 가는 사람 {(memberPopupTrip.members ?? []).filter(m => !m.left).length}명</p>
               </div>
               <button
                 onClick={() => setMemberPopupTrip(null)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors"
+                aria-label="닫기"
+                className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="px-5 py-3 max-h-[60dvh] overflow-y-auto divide-y divide-gray-50">
-              {(memberPopupTrip.members ?? []).map((m, i) => {
+              {(memberPopupTrip.members ?? []).filter(m => !m.left).map((m, i) => {
                 const resolved = m.id === user?.uid
                   ? { ...m, photoURL: resolvedPhotoURL || user.photoURL || m.photoURL, name: user.displayName ?? m.name }
                   : m
