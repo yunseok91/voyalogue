@@ -37,6 +37,7 @@
 
 ## 참고
 
+- 작업 환경: 2026-12-14부터 맥북 프로에서만 작업 (Node 26, nvm으로 설치). SSH로 접속해서 쓰므로 키체인을 못 읽음 → GitHub push 인증은 `credential.helper store`(`~/.git-credentials`) 사용.
 - 프로덕션: `voyalogue.vercel.app` (Vercel, GitHub `main` push 시 자동 배포)
 - AI 일정 생성: `app/api/ai-trip-plan/route.ts`, 폼: `components/AiTripPlanner.tsx`
 - 여행 상세 페이지: `app/trips/[tripId]/page.tsx` (대형 파일, 6000줄+ — 수정 전 관련 영역만 grep으로 찾아서 작업)
