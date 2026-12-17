@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getPlan((await params).slug)
   if (!p) return {}
   return {
-    title: `${p.title} 일정표 | Voyalogue 예시 일정`,
+    title: `${p.title} 일정표 · 예시 일정`,
     description: `${p.summary} 시간대별 동선과 1인 예상 경비 ${formatKRW(planPerPersonKRW(p))}까지 정리했어요.`,
   }
 }

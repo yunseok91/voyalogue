@@ -4,7 +4,7 @@ import { SAMPLE_PLANS, planPerPersonKRW } from '@/lib/samplePlans'
 import { PlanHeader, PlanFooter, formatKRW } from './PlanChrome'
 
 export const metadata: Metadata = {
-  title: '예시 여행 일정 | Voyalogue',
+  title: '예시 여행 일정',
   description: '시간대별 동선, 이동 시간, 1인 예상 경비까지 정리한 여행 일정 예시. 도쿄, 제주, 다낭 일정을 Voyalogue 일정표 그대로 볼 수 있어요.',
 }
 

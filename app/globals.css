@@ -103,3 +103,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-roll, .hero-marquee { animation: none; }
 }
+
+/* 홈 히어로 등장 효과 — 서버 HTML에서는 처음부터 보이고(로봇이 읽을 수 있게), 화면에서만 살짝 떠오름 */
+@keyframes hero-fade { from { opacity: 0; transform: translateY(24px); } }
+.hero-fade { animation: hero-fade .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-fade { animation: none; } }
