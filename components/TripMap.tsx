@@ -30,6 +30,28 @@ export type DayGroup = {
   items: MapItem[]
 }
 
+/* ── 이동선 스타일 (랜딩 첫 화면의 점선 경로와 같은 결) ──
+   흰 테두리선 위에 둥근 점을 촘촘히 찍어 점선을 만들고, 가운데에 방향 화살표 하나.
+   흰 테두리는 지도 색과 겹쳐도 선이 보이게 하려는 것. */
+function routeLineOptions(color: string, opts: { faded?: boolean } = {}): google.maps.PolylineOptions {
+  if (opts.faded) {
+    return {
+      geodesic: true, strokeOpacity: 0, strokeWeight: 2,
+      icons: [{ icon: { path: 'M 0,0 0,0', strokeColor: color, strokeOpacity: 0.35, strokeWeight: 3 }, offset: '0', repeat: '9px' }],
+    }
+  }
+  return {
+    geodesic: true, strokeOpacity: 0, strokeWeight: 4,
+    icons: [
+      { icon: { path: 'M 0,0 0,0', strokeColor: color, strokeOpacity: 1, strokeWeight: 5 }, offset: '0', repeat: '10px' },
+      { icon: { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, fillColor: color, fillOpacity: 1, strokeColor: '#FFFFFF', strokeWeight: 1.5, scale: 3.5 }, offset: '50%' },
+    ],
+  }
+}
+function routeCasingOptions(): google.maps.PolylineOptions {
+  return { geodesic: true, clickable: false, strokeColor: '#FFFFFF', strokeOpacity: 0.9, strokeWeight: 8 }
+}
+
 export const DAY_COLORS = [
   '#3B82F6', '#F97316', '#10B981', '#8B5CF6',
   '#EC4899', '#EAB308', '#14B8A6', '#F43F5E',
@@ -76,6 +98,7 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
   const mapRef            = useRef<google.maps.Map | null>(null)
   const markerMapRef      = useRef<Map<string, MarkerEntry>>(new Map())
   const polylineRef       = useRef<google.maps.Polyline | null>(null)
+  const polylineCasingRef = useRef<google.maps.Polyline | null>(null)
   const dayPolylinesRef   = useRef<Map<string, google.maps.Polyline>>(new Map())
   const distOverlaysRef   = useRef<google.maps.OverlayView[]>([])
   const distFetchTimer    = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -172,6 +195,8 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
       markerMapRef.current.clear()
       polylineRef.current?.setMap(null)
       polylineRef.current = null
+      polylineCasingRef.current?.setMap(null)
+      polylineCasingRef.current = null
       distOverlaysRef.current.forEach(o => o.setMap(null))
       distOverlaysRef.current = []
       openIwRef.current?.close()
@@ -270,35 +295,15 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
 
       const regularPinned = pinned.filter(i => i.markerType !== 'special')
       if (regularPinned.length > 1) {
+        polylineCasingRef.current = new google.maps.Polyline({
+          ...routeCasingOptions(),
+          path: regularPinned.map(i => ({ lat: i.lat, lng: i.lng })),
+          map:  mapRef.current!,
+        })
         polylineRef.current = new google.maps.Polyline({
-          path:          regularPinned.map(i => ({ lat: i.lat, lng: i.lng })),
-          geodesic:      true,
-          strokeColor:   '#EF4444',
-          strokeOpacity: 0.75,
-          strokeWeight:  2.5,
-          icons: [
-            {
-              icon: {
-                path:        google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-                fillColor:   '#EF4444',
-                fillOpacity: 1,
-                strokeColor: '#EF4444',
-                scale:       3,
-              },
-              offset: '100%',
-            },
-            {
-              icon: {
-                path:        google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-                fillColor:   '#EF4444',
-                fillOpacity: 0.7,
-                strokeColor: '#EF4444',
-                scale:       2.5,
-              },
-              offset: '50%',
-            },
-          ],
-          map: mapRef.current!,
+          ...routeLineOptions('#EF4444'),
+          path: regularPinned.map(i => ({ lat: i.lat, lng: i.lng })),
+          map:  mapRef.current!,
         })
 
         /* 폴리라인 클릭 → 구글맵 전체 경로 길찾기 (비용 $0, URL 리다이렉트) */
@@ -474,6 +479,8 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
       markerMapRef.current.clear()
       polylineRef.current?.setMap(null)
       polylineRef.current = null
+      polylineCasingRef.current?.setMap(null)
+      polylineCasingRef.current = null
       distOverlaysRef.current.forEach(o => o.setMap(null))
       distOverlaysRef.current = []
       dayPolylinesRef.current.forEach(p => p.setMap(null))
@@ -628,38 +635,19 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
           /* 비활성 Day: 단일 회색 선 */
           if (pinned.length > 1) {
             const poly = new google.maps.Polyline({
-              path:          pinned.map(i => ({ lat: i.lat, lng: i.lng })),
-              geodesic:      true,
-              strokeColor:   '#CBD5E1',
-              strokeOpacity: 0.2,
-              strokeWeight:  1.5,
-              map:           mapRef.current!,
-              zIndex:        1,
+              ...routeLineOptions(group.color, { faded: true }),
+              path:   pinned.map(i => ({ lat: i.lat, lng: i.lng })),
+              map:    mapRef.current!,
+              zIndex: 1,
             })
             dayPolylinesRef.current.set(group.dayId, poly)
           }
         } else if (showAll) {
           /* 전체 일정 모드: Day 고유 색상 단일 선 */
           if (pinned.length > 1) {
-            const poly = new google.maps.Polyline({
-              path:          pinned.map(i => ({ lat: i.lat, lng: i.lng })),
-              geodesic:      true,
-              strokeColor:   group.color,
-              strokeOpacity: 0.85,
-              strokeWeight:  3,
-              icons: [{
-                icon: {
-                  path:        google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-                  fillColor:   group.color,
-                  fillOpacity: 1,
-                  strokeColor: group.color,
-                  scale:       3,
-                },
-                offset: '100%',
-              }],
-              map:    mapRef.current!,
-              zIndex: 10,
-            })
+            const path = pinned.map(i => ({ lat: i.lat, lng: i.lng }))
+            dayPolylinesRef.current.set(`${group.dayId}_casing`, new google.maps.Polyline({ ...routeCasingOptions(), path, map: mapRef.current!, zIndex: 9 }))
+            const poly = new google.maps.Polyline({ ...routeLineOptions(group.color), path, map: mapRef.current!, zIndex: 10 })
             dayPolylinesRef.current.set(group.dayId, poly)
           }
         } else {
@@ -681,25 +669,8 @@ export function TripMap({ city, items, focusId, focusTrigger, members, previewPl
                 }
 
                 if (path.length >= 2) {
-                  const poly = new google.maps.Polyline({
-                    path,
-                    geodesic:      true,
-                    strokeColor:   slotColor,
-                    strokeOpacity: 0.85,
-                    strokeWeight:  3,
-                    icons: [{
-                      icon: {
-                        path:        google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-                        fillColor:   slotColor,
-                        fillOpacity: 1,
-                        strokeColor: slotColor,
-                        scale:       3,
-                      },
-                      offset: '100%',
-                    }],
-                    map:    mapRef.current!,
-                    zIndex: 10,
-                  })
+                  dayPolylinesRef.current.set(`${group.dayId}_batch_${batchStart}_casing`, new google.maps.Polyline({ ...routeCasingOptions(), path, map: mapRef.current!, zIndex: 9 }))
+                  const poly = new google.maps.Polyline({ ...routeLineOptions(slotColor), path, map: mapRef.current!, zIndex: 10 })
                   dayPolylinesRef.current.set(`${group.dayId}_batch_${batchStart}`, poly)
                 }
 

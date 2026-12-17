@@ -2662,7 +2662,7 @@ export default function SharePage() {
             {/* 더블클릭 힌트 말풍선 — canEdit 전용 */}
             {canEdit && !pendingPlace && (
               <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center">
-                <span className="text-[11px] text-gray-600 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-gray-200 shadow-sm font-medium whitespace-nowrap">
+                <span className="text-[13px] text-gray-700 bg-white px-4 py-2 rounded-full border border-gray-200 shadow-sm font-medium whitespace-nowrap">
                   지도를 더블클릭하면 장소를 추가할 수 있어요
                 </span>
                 <span className="w-0 h-0 mt-[-1px]" style={{ borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '6px solid #e5e7eb' }} />
@@ -2680,30 +2680,31 @@ export default function SharePage() {
               <div className="absolute bottom-4 left-3 right-3 z-20 pointer-events-auto">
                 <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
                   <div className="px-4 pt-4 pb-3 flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-4 h-4 text-red-500" />
+                    <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <MapPin className="w-[18px] h-[18px] text-red-700" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate leading-snug">
+                      <p className="text-[16px] font-extrabold text-gray-900 truncate leading-snug">
                         {pendingPlace.name || '선택한 위치'}
                       </p>
                       <p className="text-[11px] text-gray-400 mt-0.5">
                         {pendingPlace.name
-                          ? '검색된 장소 · 일정에 추가하시겠어요?'
+                          ? '일정에 추가할까요?'
                           : `${pendingPlace.lat.toFixed(5)}, ${pendingPlace.lng.toFixed(5)}`}
                       </p>
                     </div>
                     <button
                       onClick={() => setPendingPlace(undefined)}
-                      className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 flex-shrink-0 -mt-0.5"
+                      aria-label="닫기"
+                      className="w-10 h-10 -mr-2 -mt-2 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 flex-shrink-0"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="px-3 pb-3">
                     <button
                       onClick={() => setShowAdd(true)}
-                      className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                      className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white rounded-full text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                     >
                       <Plus className="w-4 h-4" />
                       이 장소를 일정에 추가하기

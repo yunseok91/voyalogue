@@ -8,6 +8,7 @@ import {
   Edit2, Trash2, Users, Map, Loader2,
   Share2, Crown, Link2, Copy, Check, Camera, ImageIcon,
   Plane, BedDouble, Pencil, Receipt, Megaphone, ScrollText, Car, Fuel, CreditCard, LayoutList, ArrowLeftRight,
+  MousePointerClick, Search,
 } from 'lucide-react'
 import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors,
@@ -4887,32 +4888,32 @@ function PlannerContent({ tripId }: { tripId: string }) {
         {/* ── 리사이즈 핸들 (데스크톱 전용) ── */}
         <div
           onMouseDown={handleResizeStart}
-          className="hidden lg:flex w-2 flex-shrink-0 items-center justify-center cursor-col-resize group hover:bg-blue-50 active:bg-blue-100 transition-colors z-10 relative"
+          className="hidden lg:flex w-2 flex-shrink-0 items-center justify-center cursor-col-resize group hover:bg-gray-100 active:bg-gray-200 transition-colors z-10 relative"
         >
-          <div className="w-[3px] h-10 rounded-full bg-gray-200 group-hover:bg-blue-400 group-active:bg-blue-500 transition-colors" />
+          <div className="w-[3px] h-10 rounded-full bg-gray-300 group-hover:bg-gray-500 group-active:bg-gray-700 transition-colors" />
         </div>
 
         {/* ── 지도 컬럼 ── */}
         <div className={`${mobileTab === 'schedule' ? 'hidden' : 'flex'} lg:flex flex-1 flex-col overflow-hidden`}>
           {/* 장소 검색바 — 전체 모드에서는 안내 메시지 표시 */}
-          <div className="flex-shrink-0 px-3 py-2 bg-white border-b border-gray-100">
+          <div className="flex-shrink-0 px-3 py-2.5 bg-[#F6F7F9] border-b border-gray-200">
             {activeDayIdx === -1 ? (
-              <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-100">
-                <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <div className="flex items-center gap-2.5 bg-white rounded-full px-4 h-11 border border-gray-200">
+                <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8" /><path strokeLinecap="round" d="M21 21l-4.35-4.35" />
                 </svg>
-                <span className="text-xs text-gray-400">Day를 선택하면 장소를 추가할 수 있어요</span>
+                <span className="text-[14px] text-gray-500 truncate">Day를 고르면 장소를 검색해서 추가할 수 있어요</span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-200 hover:border-blue-300 focus-within:border-blue-400 focus-within:bg-white transition-colors">
-                <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <div className="flex items-center gap-2.5 bg-white rounded-full px-4 h-11 border border-gray-200 hover:border-gray-400 focus-within:border-gray-900 transition-colors">
+                <svg className="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8" /><path strokeLinecap="round" d="M21 21l-4.35-4.35" />
                 </svg>
                 <input
                   ref={initMapSearchAc}
                   type="text"
-                  placeholder="장소 검색 후 일정 추가…"
-                  className="flex-1 text-xs bg-transparent outline-none text-gray-700 placeholder:text-gray-400 min-w-0"
+                  placeholder={`장소를 검색해서 ${activeDay?.label ?? ''}에 추가`}
+                  className="flex-1 text-[16px] sm:text-[14px] bg-transparent outline-none text-gray-900 placeholder:text-gray-500 min-w-0"
                 />
               </div>
             )}
@@ -4920,35 +4921,32 @@ function PlannerContent({ tripId }: { tripId: string }) {
           {/* 지도 */}
           <div className="flex-1 relative overflow-hidden">
             {/* 도시 라벨 */}
-            <div className="absolute top-3 right-3 z-10 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow-sm border border-gray-100 flex items-center gap-1.5">
-              <MapPin className="w-3 h-3 text-blue-600" />
-              <span className="text-xs font-semibold text-gray-700">{meta.city}</span>
+            <div className="absolute top-3 right-3 z-10 bg-white rounded-full px-3.5 h-9 shadow-sm border border-gray-200 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-blue-600" />
+              <span className="text-[13px] font-bold text-gray-900">{meta.city}</span>
               {mapItems.filter(i => i.lat && i.lng).length > 0 && (
-                <span className="text-[10px] text-gray-400 ml-1">
-                  {mapItems.filter(i => i.lat && i.lng).length}개 핀
+                <span className="text-[12px] text-gray-500 ml-0.5">
+                  {mapItems.filter(i => i.lat && i.lng).length}곳
                 </span>
               )}
             </div>
             {/* 지도 사용 힌트 */}
             {!pendingPlace && showMapHint && (
               <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center animate-fade-in">
-                <div className="bg-gray-900/90 backdrop-blur-sm text-white rounded-2xl px-4 py-3 shadow-xl flex flex-col gap-1.5 min-w-[220px]">
-                  <p className="text-[11px] font-bold text-white/90 tracking-wide uppercase">장소 추가하기</p>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base leading-none">🖱️</span>
-                    <span className="text-xs text-white/80 hidden sm:block">지도 빈 곳을 <b className="text-white">더블클릭</b></span>
-                    <span className="text-xs text-white/80 block sm:hidden">지도 빈 곳을 <b className="text-white">두 번 탭</b></span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base leading-none">📍</span>
-                    <span className="text-xs text-white/80">지도 위 <b className="text-white">장소 이름을 클릭</b></span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base leading-none">🔍</span>
-                    <span className="text-xs text-white/80">위의 <b className="text-white">검색창</b> 활용</span>
-                  </div>
+                <div className="bg-white text-gray-900 rounded-3xl px-4 py-3.5 shadow-xl border border-gray-200 flex flex-col gap-2 min-w-[240px]">
+                  <p className="text-[14px] font-extrabold">장소 추가하는 방법</p>
+                  {[
+                    { Icon: MousePointerClick, cls: 'bg-blue-100 text-blue-700',   text: <><span className="hidden sm:inline">지도 빈 곳을 <b>더블클릭</b></span><span className="sm:hidden">지도 빈 곳을 <b>두 번 탭</b></span></> },
+                    { Icon: MapPin,            cls: 'bg-red-100 text-red-700',     text: <>지도 위 <b>장소 이름</b>을 누르기</> },
+                    { Icon: Search,            cls: 'bg-gray-200 text-gray-700',   text: <>위 <b>검색창</b>에서 찾기</> },
+                  ].map(({ Icon, cls, text }, k) => (
+                    <div key={k} className="flex items-center gap-2.5">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${cls}`}><Icon className="w-3.5 h-3.5" /></span>
+                      <span className="text-[13px] text-gray-700">{text}</span>
+                    </div>
+                  ))}
                 </div>
-                <span className="w-0 h-0 mt-[-1px]" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: '8px solid rgba(17,24,39,0.9)' }} />
+                <span className="w-0 h-0 mt-[-1px]" style={{ borderLeft: '7px solid transparent', borderRight: '7px solid transparent', borderTop: '8px solid #FFFFFF' }} />
               </div>
             )}
             {mapMounted && (
@@ -4970,35 +4968,36 @@ function PlannerContent({ tripId }: { tripId: string }) {
               <div className="absolute bottom-4 left-3 right-3 z-20 pointer-events-auto">
                 <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
                   <div className="px-4 pt-4 pb-3 flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-4.5 h-4.5 text-red-500" style={{ width: 18, height: 18 }} />
+                    <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <MapPin className="text-red-700" style={{ width: 18, height: 18 }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate leading-snug">
+                      <p className="text-[16px] font-extrabold text-gray-900 truncate leading-snug">
                         {pendingPlace.name || '선택한 위치'}
                       </p>
                       <p className="text-[11px] text-gray-400 mt-0.5">
                         {pendingPlace.name
-                          ? '검색된 장소 · 일정에 추가하시겠어요?'
+                          ? `${activeDay?.label ?? '일정'}에 추가할까요?`
                           : `${pendingPlace.lat.toFixed(5)}, ${pendingPlace.lng.toFixed(5)}`}
                       </p>
                     </div>
                     <button
                       onClick={() => setPendingPlace(undefined)}
-                      className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 flex-shrink-0 -mt-0.5"
+                      aria-label="닫기"
+                      className="w-10 h-10 -mr-2 -mt-2 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 flex-shrink-0"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="px-3 pb-3">
                     {activeDayIdx === -1 ? (
-                      <div className="w-full py-2.5 bg-gray-100 rounded-xl text-sm text-gray-500 text-center font-medium">
-                        Day 탭을 선택한 후 추가하세요
+                      <div className="w-full py-3 bg-gray-100 rounded-full text-[14px] text-gray-600 text-center font-medium">
+                        위에서 Day를 먼저 골라 주세요
                       </div>
                     ) : (
                       <button
                         onClick={() => setShowAdd(true)}
-                        className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                        className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white rounded-full text-[15px] font-bold transition-colors flex items-center justify-center gap-2"
                       >
                         <Plus className="w-4 h-4" />
                         이 장소를 일정에 추가하기
