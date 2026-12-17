@@ -263,38 +263,38 @@ export function DrivingCostSection({
       {/* ── 트리거 버튼 ── */}
       <button
         onClick={openModal}
-        className="w-full flex items-center justify-between px-4 py-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-colors text-left"
+        className="w-full flex items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-gray-200 hover:border-gray-400 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center flex-shrink-0">
-            <Fuel className="w-5 h-5 text-sky-500" />
+          <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0">
+            <Fuel className="w-5 h-5 text-sky-700" />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-800">운전 경비</p>
+            <p className="text-[16px] font-extrabold text-gray-900">운전 경비</p>
             {summaryTotal > 0 ? (
-              <p className="text-xs text-sky-600 font-semibold mt-0.5">
+              <p className="text-[13px] text-gray-700 font-semibold mt-0.5 tabular-nums">
                 {fmt(summaryTotal)}
                 {(() => {
                   const d2 = data!
                   const act = members.length
                   const sc  = d2.driverBenefit && driver ? act - 1 : act
                   const pp  = sc > 0 ? Math.round(summaryTotal / sc) : 0
-                  return pp > 0 ? ` · 인당 ${fmt(pp)}` : ''
+                  return pp > 0 ? ` · 한 사람당 ${fmt(pp)}` : ''
                 })()}
               </p>
             ) : (
-              <p className="text-xs text-gray-400 mt-0.5">기름값 · {isKRW ? '톨비' : '기타 요금'} · 이미지 첨부</p>
+              <p className="text-[13px] text-gray-500 mt-0.5">기름값 · {isKRW ? '톨비' : '기타 요금'}을 나눠 내요</p>
             )}
           </div>
         </div>
         <div className="flex items-center gap-2">
           {receipts.length > 0 && (
-            <div className="flex items-center gap-0.5 bg-violet-50 px-1.5 py-0.5 rounded-full">
-              <ImageIcon className="w-2.5 h-2.5 text-violet-600" />
-              <span className="text-[11px] text-violet-600 font-semibold">{receipts.length}</span>
+            <div className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full">
+              <ImageIcon className="w-3.5 h-3.5 text-gray-700" />
+              <span className="text-[12px] text-gray-700 font-semibold">{receipts.length}</span>
             </div>
           )}
-          <span className="text-xs text-sky-500 font-semibold">
+          <span className="inline-flex items-center h-9 px-3.5 rounded-full border border-gray-200 text-[13px] text-gray-900 font-bold whitespace-nowrap">
             {canEdit ? '편집' : canAttachReceipt ? '영수증' : '보기'}
           </span>
         </div>

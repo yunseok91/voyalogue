@@ -37,6 +37,7 @@ import { writeBatch } from 'firebase/firestore'
 import { GripVertical } from 'lucide-react'
 import { SlotDropZone } from '@/components/SlotDropZone'
 import { type TimeSlot, TIME_SLOTS, SLOT_STYLES, SLOT_DOT } from '@/lib/tripSlots'
+import { SlotHeader } from '@/components/SlotHeader'
 import { InfoTooltip } from '@/components/InfoTooltip'
 import { PickGame } from '@/components/PickGame'
 import { CenterDialog, FormScreen, CloseButton, InlineConfirm, SaveButton, STICKY_SAVE } from '@/components/ui/Dialog'
@@ -316,10 +317,10 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
 
   return (
     <div
-      className={`group flex items-start gap-2 px-3 py-3 bg-white rounded-xl border transition-all ${
+      className={`group flex items-start gap-2 p-3.5 sm:p-4 bg-white rounded-2xl border transition-all ${
         selectMode
-          ? selected ? 'border-blue-400 bg-blue-50/40 cursor-pointer' : 'border-gray-100 cursor-pointer opacity-70'
-          : 'border-gray-100 hover:border-blue-200 hover:shadow-sm cursor-pointer'
+          ? selected ? 'border-gray-900 ring-1 ring-gray-900 cursor-pointer' : 'border-gray-200 cursor-pointer opacity-70'
+          : 'border-gray-200 hover:border-gray-400 cursor-pointer'
       }`}
       onClick={() => {
         if (selectMode) { onToggleSelect?.(item.id); return }
@@ -349,19 +350,16 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
         {/* 이름 + 맵 인덱스 배지 */}
         <div className="flex items-start gap-2 mb-1">
           {mapIndex !== undefined && item.lat && item.lng && (
-            <span className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white mt-0.5 ${SLOT_DOT[item.timeSlot]}`}>
+            <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-extrabold text-white ${SLOT_DOT[item.timeSlot]}`}>
               {mapIndex}
             </span>
           )}
-          <span className="text-sm font-semibold text-gray-900 leading-snug flex-1 min-w-0 break-words">{item.name}</span>
+          <span className="text-[16px] font-bold text-gray-900 leading-snug flex-1 min-w-0 break-words">{item.name}</span>
         </div>
 
         {/* 메모 */}
         {item.comment && (
-          <div className="flex mb-1.5 mt-1">
-            <div className="w-0.5 rounded-full bg-amber-300 flex-shrink-0 mr-2" />
-            <p className="text-xs text-amber-800 leading-snug italic">{item.comment}</p>
-          </div>
+          <p className="mb-1.5 mt-1.5 px-3 py-2 rounded-xl bg-amber-50 text-[13px] text-amber-900 leading-snug break-words">{item.comment}</p>
         )}
 
         {/* 메타 행 */}
@@ -375,7 +373,7 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
             {item.startTime && (() => {
               const { label, isPM } = parseItemTime(item.startTime)
               return (
-                <span className={`flex items-center gap-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums leading-none ${isPM ? 'bg-orange-50 text-orange-500' : 'bg-sky-50 text-sky-500'}`}>
+                <span className="flex items-center gap-0.5 text-[12px] font-bold px-2 py-1 rounded-full tabular-nums leading-none bg-gray-100 text-gray-700">
                   {label}
                 </span>
               )
@@ -397,13 +395,10 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
               <button
                 onMouseDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); setShowPP(v => !v) }}
-                className="flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap transition-all text-blue-600 bg-blue-50 hover:bg-blue-100"
+                className="flex items-center gap-1 text-[12px] font-semibold px-2 py-1 rounded-full whitespace-nowrap transition-all text-blue-800 bg-blue-50 hover:bg-blue-100"
               >
-                <Users className="w-2.5 h-2.5 flex-shrink-0" />
-                <span>÷{actualPart}</span>
-                {showPP && perPersonKRW > 0 && (
-                  <span className="ml-0.5">= {formatKRW(perPersonKRW)}</span>
-                )}
+                <Users className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>{actualPart}명이 나눠서{perPersonKRW > 0 ? ` ${formatKRW(perPersonKRW)}씩` : ''}</span>
               </button>
             </div>
           )}
@@ -414,20 +409,21 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
               <button
                 onMouseDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); setLightboxIdx(0) }}
-                className="flex items-center gap-0.5 bg-violet-50 px-1.5 py-0.5 rounded-full transition-colors flex-shrink-0 hover:bg-violet-100"
+                className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full transition-colors flex-shrink-0 hover:bg-gray-200"
               >
-                <ImageIcon className="w-2.5 h-2.5 text-violet-600" />
-                <span className="text-[11px] font-semibold text-violet-600">{item.receipts.length}</span>
+                <ImageIcon className="w-3.5 h-3.5 text-gray-700" />
+                <span className="text-[12px] font-semibold text-gray-700">사진 {item.receipts.length}</span>
               </button>
             )}
             {canEdit && (!item.receipts || item.receipts.length < 3) && onEdit && (
               <button
                 onMouseDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); onEdit(item) }}
-                className="flex items-center gap-0.5 bg-white border border-violet-200 px-1.5 py-0.5 rounded-full transition-colors flex-shrink-0 hover:bg-violet-50 hover:border-violet-300"
-                title="사진 업로드"
+                className="flex items-center gap-1 bg-white border border-gray-200 px-2 py-1 rounded-full transition-colors flex-shrink-0 hover:border-gray-400 text-gray-600"
+                title="사진 올리기"
               >
-                <ImageIcon className="w-2.5 h-2.5 text-violet-400" />
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span className="text-[12px] font-semibold">사진</span>
               </button>
             )}
           </div>
@@ -443,12 +439,12 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
               <button
                 onPointerDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); setPopupCat(parentCat(item.cat)); setShowCatPick(v => !v) }}
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full hover:opacity-75 transition-opacity ${CAT_COLORS[parentCat(item.cat)]}`}
+                className={`text-[12px] font-bold px-2.5 py-1 rounded-full hover:opacity-75 transition-opacity ${CAT_COLORS[parentCat(item.cat)]}`}
               >
                 {(CAT_DISPLAY as Record<string, string>)[item.cat] ?? item.cat}
               </button>
             ) : (
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CAT_COLORS[parentCat(item.cat)]}`}>{(CAT_DISPLAY as Record<string, string>)[item.cat] ?? item.cat}</span>
+              <span className={`text-[12px] font-bold px-2.5 py-1 rounded-full ${CAT_COLORS[parentCat(item.cat)]}`}>{(CAT_DISPLAY as Record<string, string>)[item.cat] ?? item.cat}</span>
             )}
             {showCatPick && (
               <div
@@ -494,7 +490,7 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
             <button
               onPointerDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); onEdit(item) }}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 rounded-lg transition-all"
+              className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-bold text-gray-900 bg-white border border-gray-200 hover:border-gray-400 rounded-full transition-all"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>내역</span>
@@ -505,7 +501,7 @@ function ItemCard({ item, canEdit, myUid, totalPeople, memberIds, rates, onEdit,
         <div className="flex items-center gap-1.5">
           {item.price > 0 && (
             <div className="flex flex-col items-end gap-0.5">
-              <span className="text-xs font-semibold text-emerald-600 leading-none">
+              <span className="text-[15px] font-extrabold text-gray-900 leading-none tabular-nums">
                 {item.currency === 'KRW' ? formatKRW(item.price) : formatLocal(item.price, item.currency)}
               </span>
               {item.currency !== 'KRW' && rates && rates[item.currency] && (
@@ -2551,30 +2547,12 @@ export default function SharePage() {
                     const slotKRWStr = slotKRW > 0 ? formatKRW(slotKRW) : ''
                     return (
                       <div key={slot} className="flex flex-col gap-2 mt-1">
-                        <div className="flex items-center gap-2.5 py-1.5">
-                          <div className="flex-1 h-px bg-gray-200" />
-                          <div className={`flex items-center gap-1.5 flex-shrink-0 px-2.5 py-1 rounded-full border ${SLOT_STYLES[slot]}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${SLOT_DOT[slot]}`} />
-                            <span className="text-[11px] font-bold">{slot}</span>
-                            {(slotLocalStr || slotKRWStr) && (
-                              <>
-                                <span className="text-[10px] text-emerald-600 font-semibold ml-0.5">
-                                  {slotLocalStr || slotKRWStr}
-                                </span>
-                                {slotLocalStr && slotKRWStr && (
-                                  <span className="text-[10px] text-gray-400">약 {slotKRWStr}</span>
-                                )}
-                              </>
-                            )}
-                            <span className="text-[10px] text-gray-400">{slotItems.length}개</span>
-                          </div>
-                          <div className="flex-1 h-px bg-gray-200" />
-                        </div>
+                        <SlotHeader slot={slot} count={slotItems.length} amount={slotLocalStr || slotKRWStr || undefined} subAmount={slotLocalStr && slotKRWStr ? slotKRWStr : undefined} />
                         <div className="flex flex-col gap-2">
                           {slotItems.length === 0 && slot !== '미정' && (
                             canEdit
                               ? <SlotDropZone slot={slot} />
-                              : <div className="flex items-center justify-center py-3 rounded-xl border border-dashed border-gray-200 text-[11px] text-gray-400">일정 없음</div>
+                              : <div className="flex items-center justify-center py-3 rounded-2xl border border-dashed border-gray-300 text-[13px] text-gray-500">일정 없음</div>
                           )}
                           {slotItems.map(item => (
                             canEdit

@@ -44,6 +44,7 @@ import { DayTabs } from '@/components/DayTabs'
 import { InfoTooltip } from '@/components/InfoTooltip'
 import { SlotDropZone } from '@/components/SlotDropZone'
 import { type TimeSlot, TIME_SLOTS, SLOT_STYLES, SLOT_DOT } from '@/lib/tripSlots'
+import { SlotHeader } from '@/components/SlotHeader'
 import { PickGame } from '@/components/PickGame'
 import { DrivingCostSection } from '@/components/DrivingCostSection'
 import { CenterDialog, FormScreen, CloseButton, InlineConfirm, SaveButton, STICKY_SAVE } from '@/components/ui/Dialog'
@@ -432,10 +433,10 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
 
   return (
     <div
-      className={`group flex items-start gap-2 px-3 py-3 bg-white rounded-xl border transition-all ${
+      className={`group flex items-start gap-2 p-3.5 sm:p-4 bg-white rounded-2xl border transition-all ${
         selectMode
-          ? selected ? 'border-blue-400 bg-blue-50/40 cursor-pointer' : 'border-gray-100 cursor-pointer opacity-70'
-          : 'border-gray-100 hover:border-blue-200 hover:shadow-sm cursor-pointer'
+          ? selected ? 'border-gray-900 ring-1 ring-gray-900 cursor-pointer' : 'border-gray-200 cursor-pointer opacity-70'
+          : 'border-gray-200 hover:border-gray-400 cursor-pointer'
       }`}
       onClick={() => {
         if (selectMode) { onToggleSelect?.(item.id); return }
@@ -472,21 +473,18 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
         {/* 이름 + 맵 인덱스 배지 */}
         <div className="flex items-start gap-2 mb-1">
           {mapIndex !== undefined && item.lat && item.lng && (
-            <span className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white mt-0.5 ${SLOT_DOT[item.timeSlot]}`}>
+            <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-extrabold text-white ${SLOT_DOT[item.timeSlot]}`}>
               {mapIndex}
             </span>
           )}
-          <span className="text-sm font-semibold text-gray-900 leading-snug flex-1 min-w-0 break-words">
+          <span className="text-[16px] font-bold text-gray-900 leading-snug flex-1 min-w-0 break-words">
             {item.name}
           </span>
         </div>
 
         {/* 메모 — 시각적으로 구분되는 스타일 */}
         {item.comment && (
-          <div className="flex mb-1.5 mt-1">
-            <div className="w-0.5 rounded-full bg-amber-300 flex-shrink-0 mr-2" />
-            <p className="text-xs text-amber-800 leading-snug italic">{item.comment}</p>
-          </div>
+          <p className="mb-1.5 mt-1.5 px-3 py-2 rounded-xl bg-amber-50 text-[13px] text-amber-900 leading-snug break-words">{item.comment}</p>
         )}
 
         {/* 메타 행 */}
@@ -500,7 +498,7 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
             {item.startTime && (() => {
               const { label, isPM } = parseItemTime(item.startTime)
               return (
-                <span className={`flex items-center gap-0.5 text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums leading-none ${isPM ? 'bg-orange-50 text-orange-500' : 'bg-sky-50 text-sky-500'}`}>
+                <span className="flex items-center gap-0.5 text-[12px] font-bold px-2 py-1 rounded-full tabular-nums leading-none bg-gray-100 text-gray-700">
                   {label}
                 </span>
               )
@@ -522,20 +520,17 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
               <button
                 onMouseDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); setShowPP(v => !v) }}
-                className={`flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1 text-[12px] font-semibold px-2 py-1 rounded-full transition-all whitespace-nowrap ${
                   actualPart < totalPeople
                     ? 'text-red-600 bg-red-50 hover:bg-red-100'
-                    : 'text-blue-600 bg-blue-50 hover:bg-blue-100'
+                    : 'text-blue-800 bg-blue-50 hover:bg-blue-100'
                 }`}
               >
-                <Users className="w-2.5 h-2.5 flex-shrink-0" />
-                <span>÷{actualPart}</span>
-                {showPP && perPersonKRW > 0 && (
-                  <span className="ml-0.5">= {formatKRW(perPersonKRW)}</span>
-                )}
+                <Users className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>{actualPart}명이 나눠서{perPersonKRW > 0 ? ` ${formatKRW(perPersonKRW)}씩` : ''}</span>
               </button>
               {actualPart < totalPeople && !showPP && (
-                <span className="text-[10px] font-bold text-red-500">일부만 참여</span>
+                <span className="text-[12px] font-bold text-red-600">일부만 참여</span>
               )}
             </div>
           )}
@@ -546,10 +541,10 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
               <button
                 onMouseDown={e => e.stopPropagation()}
                 onClick={e => { e.stopPropagation(); onViewReceipts(item.receipts!) }}
-                className="flex items-center gap-0.5 bg-violet-50 px-1.5 py-0.5 rounded-full transition-colors flex-shrink-0 hover:bg-violet-100"
+                className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full transition-colors flex-shrink-0 hover:bg-gray-200"
               >
-                <ImageIcon className="w-2.5 h-2.5 text-violet-600" />
-                <span className="text-[11px] font-semibold text-violet-600">{item.receipts.length}</span>
+                <ImageIcon className="w-3.5 h-3.5 text-gray-700" />
+                <span className="text-[12px] font-semibold text-gray-700">사진 {item.receipts.length}</span>
               </button>
             )}
             {(!item.receipts || item.receipts.length < 3) && (
@@ -557,10 +552,11 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
                 <button
                   onMouseDown={e => e.stopPropagation()}
                   onClick={e => { e.stopPropagation(); cameraRef.current?.click() }}
-                  className="flex items-center gap-0.5 bg-white border border-violet-200 px-1.5 py-0.5 rounded-full transition-colors flex-shrink-0 hover:bg-violet-50 hover:border-violet-300"
-                  title="사진 업로드"
+                  className="flex items-center gap-1 bg-white border border-gray-200 px-2 py-1 rounded-full transition-colors flex-shrink-0 hover:border-gray-400 text-gray-600"
+                  title="사진 올리기"
                 >
-                  <ImageIcon className="w-2.5 h-2.5 text-violet-400" />
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span className="text-[12px] font-semibold">사진</span>
                 </button>
                 <input
                   ref={cameraRef}
@@ -587,7 +583,7 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
             <button
               onPointerDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); setPopupCat(parentCat(item.cat)); setShowCatPick(v => !v) }}
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full hover:opacity-75 transition-opacity ${CAT_COLORS[parentCat(item.cat)]}`}
+              className={`text-[12px] font-bold px-2.5 py-1 rounded-full hover:opacity-75 transition-opacity ${CAT_COLORS[parentCat(item.cat)]}`}
             >
               {(CAT_DISPLAY as Record<string, string>)[item.cat] ?? item.cat}
             </button>
@@ -641,7 +637,7 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
             <button
               onPointerDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); onQuickEdit(item) }}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 rounded-lg transition-all"
+              className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-bold text-gray-900 bg-white border border-gray-200 hover:border-gray-400 rounded-full transition-all"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>내역</span>
@@ -652,11 +648,11 @@ function ItemRow({ item, myUid, onDelete, onEdit, onQuickEdit, onChangeCat, onRa
         <div className="flex items-center gap-1.5">
           {item.price > 0 && (
             <div className="flex flex-col items-end gap-0.5">
-              <span className="text-xs font-semibold text-emerald-600 leading-none">
+              <span className="text-[15px] font-extrabold text-gray-900 leading-none tabular-nums">
                 {item.currency === 'KRW' ? formatKRW(item.price) : formatLocal(item.price, item.currency)}
               </span>
               {item.currency !== 'KRW' && rates[item.currency] && (
-                <span className="text-[10px] text-gray-400 leading-none">
+                <span className="text-[11px] text-gray-500 leading-none">
                   약 {formatKRW(Math.round(item.price * rates[item.currency]))}
                 </span>
               )}
@@ -4541,19 +4537,19 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
         {/* ── 일정 패널 ── */}
         <div
-          className={`${mobileTab === 'map' ? 'hidden' : 'flex'} lg:flex w-full flex-shrink-0 flex-col bg-[#F8FAFC] overflow-hidden lg:border-r border-gray-200`}
+          className={`${mobileTab === 'map' ? 'hidden' : 'flex'} lg:flex w-full flex-shrink-0 flex-col bg-[#F6F7F9] overflow-hidden lg:border-r border-gray-200`}
           style={{ width: isDesktop ? leftWidth : undefined }}
         >
 
-          <div className="px-5 py-4 flex items-center justify-between flex-shrink-0">
-            <div>
-              <h2 className="text-sm font-bold text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+          <div className="px-4 sm:px-5 pt-5 pb-3 flex items-start justify-between gap-3 flex-shrink-0">
+            <div className="min-w-0">
+              <h2 className="text-[22px] sm:text-[26px] font-black tracking-[-0.02em] text-gray-900 leading-tight">
                 {activeDayIdx === -1 ? '전체 일정' : `${activeDay?.label} · ${activeDay ? formatDate(activeDay.date) : ''}`}
               </h2>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-[14px] text-gray-500 mt-1">
                 {activeDayIdx === -1
-                  ? `${days.length}일 · ${Object.values(dayItems).flat().length}개 일정`
-                  : currentItems.length > 0 ? `${currentItems.length}개 일정` : '일정을 추가해보세요'}
+                  ? `${days.length}일 · ${Object.values(dayItems).flat().length}곳`
+                  : currentItems.length > 0 ? `${currentItems.length}곳` : '아직 장소가 없어요'}
                 {activeDayIdx === -1 && totalSpent > 0 && ` · ${
                   primaryCurrency !== 'KRW' && rates[primaryCurrency]
                     ? formatLocal(Math.round(totalSpent / rates[primaryCurrency]), primaryCurrency)
@@ -4583,36 +4579,37 @@ function PlannerContent({ tripId }: { tripId: string }) {
                 const budget = dayBudgets[activeDay.dayId]
                 const pct    = Math.round(daySpent / budget * 100)
                 const { label, cls } = pct >= 100
-                  ? { label: `+${formatKRW(daySpent - budget)} 초과`, cls: 'bg-red-50 text-red-500' }
+                  ? { label: `${formatKRW(daySpent - budget)} 넘었어요`, cls: 'bg-red-50 text-red-700' }
                   : pct >= 85
-                  ? { label: `${formatKRW(budget - daySpent)} 남음`, cls: 'bg-amber-50 text-amber-600' }
-                  : { label: `${formatKRW(budget - daySpent)} 남음`, cls: 'bg-emerald-50 text-emerald-600' }
+                  ? { label: `${formatKRW(budget - daySpent)} 남았어요`, cls: 'bg-amber-50 text-amber-800' }
+                  : { label: `${formatKRW(budget - daySpent)} 남았어요`, cls: 'bg-emerald-50 text-emerald-800' }
                 return (
-                  <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${cls}`}>
-                    일 예산 {pct}% · {label}
+                  <span className={`inline-block mt-2 text-[13px] font-bold px-3 py-1.5 rounded-full ${cls}`}>
+                    하루 예산 {pct}% · {label}
                   </span>
                 )
               })()}
             </div>
             {activeDayIdx !== -1 && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 {!selectMode && (
                   <button onClick={() => { setPendingPlace(undefined); setShowAdd(true) }}
                     data-tour="add-item"
-                    className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs font-bold transition-colors">
-                    <Plus className="w-3.5 h-3.5" /> 추가
+                    className="flex items-center gap-1.5 h-11 px-4 bg-gray-900 hover:bg-gray-800 text-white rounded-full text-[14px] font-bold transition-colors whitespace-nowrap">
+                    <Plus className="w-4 h-4" /> 일정 추가
                   </button>
                 )}
                 <button
                   onClick={() => { setSelectMode(v => !v); setSelectedIds(new Set()) }}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-colors ${
+                  aria-label={selectMode ? '여러 개 지우기 취소' : '여러 개 골라서 지우기'}
+                  title={selectMode ? '취소' : '여러 개 골라서 지우기'}
+                  className={`flex items-center justify-center gap-1.5 h-11 min-w-[44px] px-3 rounded-full text-[14px] font-bold transition-colors ${
                     selectMode
-                      ? 'bg-red-500 hover:bg-red-600 text-white'
-                      : 'bg-white border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600'
+                      ? 'bg-white border border-gray-300 text-gray-900'
+                      : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-400'
                   }`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {selectMode ? '취소' : '일괄삭제'}
+                  {selectMode ? '취소' : <Trash2 className="w-4 h-4" />}
                 </button>
                 {!selectMode && <InfoTooltip text="식사·장소·쇼핑·교통·기타 카테고리로 일정을 추가하세요. 금액·영수증·참여자·별점도 함께 기록할 수 있어요." width={220} />}
               </div>
@@ -4621,7 +4618,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
 
           {/* 아이템 목록 — DnD 스크롤 버그 방지: MeasuringStrategy.Always + restrictToFirstScrollableAncestor */}
           <div className="relative flex-1 overflow-hidden">
-          <div className="absolute inset-0 overflow-y-auto px-5 pb-5 flex flex-col gap-4">
+          <div className="absolute inset-0 overflow-y-auto px-4 sm:px-5 pb-6 flex flex-col gap-3">
 
             {/* ── 운전 경비 (전체 일정 뷰 최상단) ── */}
             {activeDayIdx === -1 && (() => {
@@ -4651,8 +4648,8 @@ function PlannerContent({ tripId }: { tripId: string }) {
                       <MapPin className="w-5 h-5 text-gray-400" />
                     </div>
                     <div className="text-center">
-                      <p className="text-sm font-semibold text-gray-400">아직 일정이 없어요</p>
-                      <p className="text-xs text-gray-400 mt-1">위에서 Day를 선택하고 첫 번째 장소를 추가해보세요</p>
+                      <p className="text-[16px] font-bold text-gray-900">아직 일정이 없어요</p>
+                      <p className="text-[13px] text-gray-500 mt-1">위에서 Day를 고르고 첫 장소를 추가해 보세요</p>
                     </div>
                   </div>
                 )}
@@ -4660,20 +4657,21 @@ function PlannerContent({ tripId }: { tripId: string }) {
                   const dayItems_ = g.items.filter(i => !('markerType' in i && i.markerType === 'special'))
                   if (dayItems_.length === 0) return null
                   return (
-                    <div key={g.dayId}>
+                    <div key={g.dayId} className="bg-white border border-gray-200 rounded-2xl p-4">
                       <button
                         onClick={() => setActiveDayIdx(gi)}
-                        className="flex items-center gap-2 mb-2 hover:opacity-80 transition-opacity"
+                        className="w-full flex items-center gap-2 mb-2 min-h-[32px] text-left group/day"
                       >
                         <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: g.color }} />
-                        <span className="text-xs font-bold text-gray-700">{g.label}</span>
-                        <span className="text-[10px] text-gray-400">{dayItems_.length}개</span>
+                        <span className="text-[16px] font-extrabold text-gray-900">{g.label}</span>
+                        <span className="text-[13px] text-gray-500">{dayItems_.length}곳</span>
+                        <span className="ml-auto text-[13px] font-bold text-gray-500 group-hover/day:text-gray-900">자세히 ›</span>
                       </button>
-                      <div className="flex flex-col gap-1 pl-4">
+                      <div className="flex flex-col gap-1">
                         {dayItems_.map((item, ii) => (
-                          <div key={item.id} className="flex items-center gap-2 py-1">
-                            <span className="w-4 h-4 rounded-full flex items-center justify-center text-white text-[9px] font-bold flex-shrink-0" style={{ background: g.color }}>{ii + 1}</span>
-                            <span className="text-xs text-gray-600 truncate">{item.name}</span>
+                          <div key={item.id} className="flex items-center gap-2.5 py-1">
+                            <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background: g.color }}>{ii + 1}</span>
+                            <span className="text-[14px] text-gray-700 truncate">{item.name}</span>
                           </div>
                         ))}
                       </div>
@@ -4709,12 +4707,11 @@ function PlannerContent({ tripId }: { tripId: string }) {
             {activeDayIdx !== -1 && currentItems.length === 0 && (
               <div onClick={() => { setPendingPlace(undefined); setShowAdd(true) }}
                 className="flex flex-col items-center justify-center py-16 gap-3 cursor-pointer group">
-                <div className="w-12 h-12 rounded-2xl bg-white border-2 border-dashed border-gray-200 group-hover:border-blue-400 flex items-center justify-center transition-colors">
-                  <Plus className="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" />
+                <div className="w-14 h-14 rounded-full bg-white border-2 border-dashed border-gray-300 group-hover:border-gray-900 flex items-center justify-center transition-colors">
+                  <Plus className="w-6 h-6 text-gray-500 group-hover:text-gray-900 transition-colors" />
                 </div>
-                <p className="text-sm text-gray-400 group-hover:text-blue-500 transition-colors font-medium">
-                  + 첫 번째 일정을 추가하세요
-                </p>
+                <p className="text-[16px] font-bold text-gray-900">이 날 갈 곳을 추가해 보세요</p>
+                <p className="text-[13px] text-gray-500 -mt-1">지도에서 장소를 검색해도 돼요</p>
               </div>
             )}
             {activeDayIdx !== -1 && currentItems.length > 0 && (
@@ -4745,26 +4742,7 @@ function PlannerContent({ tripId }: { tripId: string }) {
                     const slotKRWStr = slotKRW > 0 ? formatKRW(slotKRW) : ''
                     return (
                       <div key={slot} className="flex flex-col gap-2 mt-1">
-                        {/* 시간대 구분선 */}
-                        <div className="flex items-center gap-2.5 py-1.5">
-                          <div className="flex-1 h-px bg-gray-200" />
-                          <div className={`flex items-center gap-1.5 flex-shrink-0 px-2.5 py-1 rounded-full border ${SLOT_STYLES[slot]}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${SLOT_DOT[slot]}`} />
-                            <span className="text-[11px] font-bold">{slot}</span>
-                            {(slotLocalStr || slotKRWStr) && (
-                              <>
-                                <span className="text-[10px] text-emerald-600 font-semibold ml-0.5">
-                                  {slotLocalStr || slotKRWStr}
-                                </span>
-                                {slotLocalStr && slotKRWStr && (
-                                  <span className="text-[10px] text-gray-400">약 {slotKRWStr}</span>
-                                )}
-                              </>
-                            )}
-                            <span className="text-[10px] text-gray-400">{slotItems.length}개</span>
-                          </div>
-                          <div className="flex-1 h-px bg-gray-200" />
-                        </div>
+                        <SlotHeader slot={slot} count={slotItems.length} amount={slotLocalStr || slotKRWStr || undefined} subAmount={slotLocalStr && slotKRWStr ? slotKRWStr : undefined} />
                         {slotItems.length === 0 && slot !== '미정' && (
                           <SlotDropZone slot={slot} />
                         )}

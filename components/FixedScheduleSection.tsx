@@ -84,7 +84,7 @@ export function FixedScheduleSection({
 
       {dayFlights.map(f => (
         <div key={f.id}
-          className={`flex items-center gap-3 pl-0 pr-3 py-0 bg-white border border-sky-200 rounded-xl overflow-hidden shadow-sm ${f.lat && f.lng && onFocusMap ? 'cursor-pointer hover:border-sky-400 transition-colors' : ''}`}
+          className={`flex items-center gap-3 pl-0 pr-3 py-0 bg-white border border-gray-200 rounded-2xl overflow-hidden ${f.lat && f.lng && onFocusMap ? 'cursor-pointer hover:border-gray-400 transition-colors' : ''}`}
           onClick={() => f.lat && f.lng && onFocusMap?.(f.id)}
         >
           <div className="w-10 h-full min-h-[52px] bg-sky-500 flex items-center justify-center flex-shrink-0">
@@ -117,20 +117,20 @@ export function FixedScheduleSection({
             {f.photos && f.photos.length > 0 && (
               <button
                 onClick={e => { e.stopPropagation(); onViewPhotos?.(f.photos!) }}
-                className="flex items-center gap-0.5 bg-violet-50 px-1.5 py-0.5 rounded-full hover:bg-violet-100 transition-colors"
+                className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full hover:bg-gray-200 transition-colors"
               >
-                <ImageIcon className="w-2.5 h-2.5 text-violet-600" />
-                <span className="text-[11px] font-semibold text-violet-600">{f.photos.length}</span>
+                <ImageIcon className="w-3.5 h-3.5 text-gray-700" />
+                <span className="text-[12px] font-semibold text-gray-700">{f.photos.length}</span>
               </button>
             )}
             {canEdit && (!f.photos || f.photos.length < 3) && (
               <>
                 <button
                   onClick={e => { e.stopPropagation(); flightCameraRefs.current[f.id]?.click() }}
-                  className="flex items-center gap-0.5 bg-white border border-violet-200 px-1.5 py-0.5 rounded-full hover:bg-violet-50 hover:border-violet-300 transition-colors"
+                  className="flex items-center gap-1 bg-white border border-gray-200 px-2 py-1 rounded-full hover:border-gray-400 transition-colors text-gray-600"
                   title="사진 업로드"
                 >
-                  <ImageIcon className="w-2.5 h-2.5 text-violet-400" />
+                  <ImageIcon className="w-3.5 h-3.5" />
                 </button>
                 <input
                   ref={el => { flightCameraRefs.current[f.id] = el }}
@@ -161,7 +161,7 @@ export function FixedScheduleSection({
 
       {dayAccs.map(({ acc, role }) => (
         <div key={`${acc.id}-${role}`}
-          className={`flex items-center gap-3 pl-0 pr-3 py-0 bg-white border border-amber-200 rounded-xl overflow-hidden shadow-sm ${acc.lat && acc.lng && onFocusMap ? 'cursor-pointer hover:border-amber-400 transition-colors' : ''}`}
+          className={`flex items-center gap-3 pl-0 pr-3 py-0 bg-white border border-gray-200 rounded-2xl overflow-hidden ${acc.lat && acc.lng && onFocusMap ? 'cursor-pointer hover:border-gray-400 transition-colors' : ''}`}
           onClick={() => acc.lat && acc.lng && onFocusMap?.(`${acc.id}_in`)}
         >
           <div className={`w-10 h-full min-h-[52px] flex items-center justify-center flex-shrink-0 ${
@@ -197,20 +197,20 @@ export function FixedScheduleSection({
             {acc.photos && acc.photos.length > 0 && (
               <button
                 onClick={e => { e.stopPropagation(); onViewPhotos?.(acc.photos!) }}
-                className="flex items-center gap-0.5 bg-violet-50 px-1.5 py-0.5 rounded-full hover:bg-violet-100 transition-colors"
+                className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full hover:bg-gray-200 transition-colors"
               >
-                <ImageIcon className="w-2.5 h-2.5 text-violet-600" />
-                <span className="text-[11px] font-semibold text-violet-600">{acc.photos.length}</span>
+                <ImageIcon className="w-3.5 h-3.5 text-gray-700" />
+                <span className="text-[12px] font-semibold text-gray-700">{acc.photos.length}</span>
               </button>
             )}
             {canEdit && (!acc.photos || acc.photos.length < 3) && (
               <>
                 <button
                   onClick={e => { e.stopPropagation(); accCameraRefs.current[acc.id]?.click() }}
-                  className="flex items-center gap-0.5 bg-white border border-violet-200 px-1.5 py-0.5 rounded-full hover:bg-violet-50 hover:border-violet-300 transition-colors"
+                  className="flex items-center gap-1 bg-white border border-gray-200 px-2 py-1 rounded-full hover:border-gray-400 transition-colors text-gray-600"
                   title="사진 업로드"
                 >
-                  <ImageIcon className="w-2.5 h-2.5 text-violet-400" />
+                  <ImageIcon className="w-3.5 h-3.5" />
                 </button>
                 <input
                   ref={el => { accCameraRefs.current[acc.id] = el }}
