@@ -661,7 +661,7 @@ function TripsContent() {
   const totalTrips = tripsWithStatus.length + invitedTrips.length
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] overflow-x-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="app-page overflow-x-hidden">
 
       <AppNavbar active="trips" onExcel={() => setShowExcel(true)} onReport={() => setShowReport(true)} />
 
@@ -677,24 +677,20 @@ function TripsContent() {
         {countryFilter && (
           <div className="flex items-center gap-2 mb-4">
             <span className="text-xs text-gray-500">필터:</span>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-full">
+            <span className="flex items-center gap-1.5 h-9 px-4 bg-gray-900 text-white text-[13px] font-bold rounded-full">
               {countryFilter}
-              <button onClick={() => router.push('/trips')} className="ml-0.5 hover:text-blue-900 transition-colors">
+              <button onClick={() => router.push('/trips')} aria-label="필터 지우기" className="ml-0.5 hover:text-gray-300 transition-colors">
                 <X className="w-3 h-3" />
               </button>
             </span>
           </div>
         )}
 
-        <div className="mb-5 sm:mb-6">
-          <div className="flex items-center justify-between gap-3 mb-1">
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-              내 일정
-            </h1>
-          </div>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="page-heading">내 여행</h1>
           {dbLoading
-            ? <p className="text-sm text-gray-400">불러오는 중…</p>
-            : <p className="text-sm text-gray-500">총 {totalTrips}개의 여행 · {totalNights}박 계획 중</p>
+            ? <p className="mt-2 text-[15px] text-gray-400">불러오는 중…</p>
+            : <p className="mt-2 text-[15px] text-gray-600">총 {totalTrips}개의 여행 · {totalNights}박 계획 중</p>
           }
         </div>
 
@@ -704,11 +700,7 @@ function TripsContent() {
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5 flex-1 min-w-0">
             {FILTERS.map(({ key, label }) => (
               <button key={key} onClick={() => handleFilter(key)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 ${
-                  filter === key
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-white border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600'
-                }`}
+                className={`flex-shrink-0 ${filter === key ? 'chip-active' : 'chip'}`}
               >
                 {label}
                 <span className={`text-xs px-1.5 py-0.5 rounded-full leading-none ${
@@ -725,13 +717,13 @@ function TripsContent() {
             <select
               value={roleFilter}
               onChange={e => handleRoleFilter(e.target.value as RoleFilter)}
-              className="appearance-none pl-4 pr-7 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-600 bg-white cursor-pointer hover:border-blue-400 hover:text-blue-600 transition-all focus:outline-none focus:border-blue-400"
+              className="appearance-none h-10 pl-4 pr-8 rounded-full border border-gray-200 text-[14px] font-bold text-gray-600 bg-white cursor-pointer hover:border-gray-400 hover:text-gray-900 transition-all focus:outline-none focus:border-gray-900"
             >
               <option value="all">전체 역할</option>
               <option value="owner">방장</option>
               <option value="member">게스트</option>
             </select>
-            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
           </div>
         </div>
 
@@ -739,7 +731,7 @@ function TripsContent() {
         {dbLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-gray-200 rounded-2xl h-[190px] sm:h-[200px] animate-pulse" />
+              <div key={i} className="bg-gray-200 rounded-3xl h-[190px] sm:h-[200px] animate-pulse" />
             ))}
           </div>
         ) : totalTrips === 0 ? (
@@ -747,95 +739,69 @@ function TripsContent() {
           <div className="flex flex-col items-center py-10 px-4">
             <div className="w-full max-w-md">
 
-              {/* 환영 헤더 */}
-              <div className="relative rounded-3xl overflow-hidden mb-6 bg-gradient-to-br from-blue-600 via-blue-500 to-violet-600 px-8 pt-10 pb-8 text-center">
-                {/* 배경 장식 */}
-                <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/10 -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/10 translate-y-1/2 -translate-x-1/2" />
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-5">
-                    <MapPin className="w-7 h-7 text-white" strokeWidth={2.5} />
-                  </div>
-                  <h2 className="text-2xl font-extrabold text-white mb-2" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                    {user?.displayName ? `${user.displayName.split(' ')[0]}님, 환영해요!` : '환영합니다!'}
-                  </h2>
-                  <p className="text-sm text-white/80 leading-relaxed">
-                    첫 여행을 만들고 특별한 추억을<br />기록해보세요
-                  </p>
-                </div>
+              {/* 환영 */}
+              <div className="text-center mb-8">
+                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-[13px] font-bold text-gray-700 mb-4">
+                  첫 여행을 시작해요
+                </span>
+                <h2 className="text-[30px] sm:text-[36px] font-black tracking-[-0.02em] leading-tight">
+                  {user?.displayName ? `${user.displayName.split(' ')[0]}님, 환영해요` : '환영해요'}
+                </h2>
+                <p className="mt-2 text-[15px] text-gray-600 leading-relaxed">
+                  여행지와 날짜만 정하면 바로 일정을 짤 수 있어요.
+                </p>
               </div>
 
               {/* 사용 방법 단계 */}
-              <div className="space-y-2.5 mb-6">
+              <ol className="app-card divide-y divide-gray-100 mb-6">
                 {[
-                  { step: '01', title: '여행 만들기',   desc: '목적지와 날짜를 입력해 여행을 생성하세요.',     color: 'bg-blue-500' },
-                  { step: '02', title: '일정 추가',      desc: '날짜별로 식사·장소·교통 일정을 기록하세요.',   color: 'bg-violet-500' },
-                  { step: '03', title: '멤버 초대',      desc: '링크를 공유해 친구·가족과 함께 계획하세요.',   color: 'bg-emerald-500' },
-                  { step: '04', title: '여행 후 별점',   desc: '방문한 장소에 별점을 남겨 추억을 기록하세요.', color: 'bg-amber-500' },
-                ].map(({ step, title, desc, color }) => (
-                  <div key={step} className="flex items-center gap-4 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
-                    <span className={`flex-shrink-0 w-8 h-8 rounded-full ${color} text-white text-[11px] font-extrabold flex items-center justify-center`}>
-                      {step}
+                  { title: '여행 만들기', desc: '목적지와 날짜를 넣으면 여행이 만들어져요.' },
+                  { title: '일정 추가',   desc: '날짜별로 식사·장소·교통을 넣어요.' },
+                  { title: '친구 초대',   desc: '링크를 보내면 같이 고칠 수 있어요.' },
+                  { title: '정산·별점',   desc: '쓴 돈을 나누고, 다녀온 곳에 별점을 남겨요.' },
+                ].map(({ title, desc }, i) => (
+                  <li key={title} className="flex items-center gap-4 px-5 py-4">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-900 text-white text-[13px] font-bold flex items-center justify-center">
+                      {i + 1}
                     </span>
-                    <div>
-                      <p className="text-sm font-bold text-gray-900 leading-none mb-0.5">{title}</p>
-                      <p className="text-xs text-gray-400 leading-relaxed">{desc}</p>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-bold text-gray-900">{title}</p>
+                      <p className="text-[13px] text-gray-500 leading-relaxed">{desc}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
+              </ol>
+
+              <div className="flex flex-col gap-3">
+                <Link href="/trips/new" className="btn-primary w-full h-14 text-[17px]">
+                  <MapPin className="w-4 h-4" />
+                  첫 여행 만들기
+                </Link>
+                <button
+                  onClick={handleSeedSample}
+                  disabled={seedLoading}
+                  className="btn-secondary w-full h-14"
+                >
+                  {seedLoading
+                    ? <><Loader2 className="w-4 h-4 animate-spin" />샘플 여행 만드는 중…</>
+                    : '샘플 여행으로 둘러보기'}
+                </button>
+                <p className="text-center text-[13px] text-gray-500">
+                  도쿄 2박 3일 샘플 · 기능 체험용이라 언제든 지울 수 있어요
+                </p>
               </div>
-
-              <Link
-                href="/trips/new"
-                className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-bold transition-all shadow-md"
-              >
-                <MapPin className="w-4 h-4" />
-                첫 여행 만들기
-              </Link>
-
-              <div className="flex items-center gap-3 my-1">
-                <div className="flex-1 h-px bg-gray-200" />
-                <span className="text-xs text-gray-400">또는</span>
-                <div className="flex-1 h-px bg-gray-200" />
-              </div>
-
-              <button
-                onClick={handleSeedSample}
-                disabled={seedLoading}
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl border-2 border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50/50 text-gray-500 hover:text-blue-600 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {seedLoading ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"/>
-                    </svg>
-                    샘플 여행 생성 중…
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    샘플 여행으로 둘러보기
-                  </>
-                )}
-              </button>
-              <p className="text-center text-[11px] text-gray-400">
-                도쿄 2박 3일 · 기능 체험용 샘플 데이터 · 언제든 삭제 가능
-              </p>
 
             </div>
           </div>
         ) : sorted.length === 0 && (roleFilter === 'owner' || (roleFilter === 'all' && sortedInvited.length === 0)) ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
-            <MapPin className="w-10 h-10 text-gray-200" />
-            <p className="text-sm font-medium">해당하는 여행이 없어요.</p>
+          <div className="app-card flex flex-col items-center justify-center py-16 gap-3 text-gray-500">
+            <MapPin className="w-10 h-10 text-gray-300" />
+            <p className="text-[15px] font-bold">해당하는 여행이 없어요</p>
           </div>
         ) : roleFilter === 'member' && sortedInvited.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
-            <MapPin className="w-10 h-10 text-gray-200" />
-            <p className="text-sm font-medium">해당하는 초대된 여행이 없어요.</p>
+          <div className="app-card flex flex-col items-center justify-center py-16 gap-3 text-gray-500">
+            <MapPin className="w-10 h-10 text-gray-300" />
+            <p className="text-[15px] font-bold">해당하는 초대받은 여행이 없어요</p>
           </div>
         ) : roleFilter !== 'member' && sorted.length > 0 ? (
           <>
@@ -924,29 +890,29 @@ function TripsContent() {
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-1">
                 <button onClick={() => handlePage(page - 1)} disabled={page === 1}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 {pageNums(page, totalPages).map((p, i) =>
                   p === '…' ? (
-                    <span key={`e${i}`} className="w-9 h-9 flex items-center justify-center text-gray-400 text-sm">…</span>
+                    <span key={`e${i}`} className="w-10 h-10 flex items-center justify-center text-gray-400 text-sm">…</span>
                   ) : (
                     <button key={p} onClick={() => handlePage(p)}
-                      className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition-colors ${
-                        p === page ? 'bg-blue-600 text-white' : 'border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600'
+                      className={`w-10 h-10 flex items-center justify-center rounded-full text-[14px] font-bold transition-colors ${
+                        p === page ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-400'
                       }`}>
                       {p}
                     </button>
                   )
                 )}
                 <button onClick={() => handlePage(page + 1)} disabled={page === totalPages}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             )}
             {totalPages > 1 && (
-              <p className="text-center text-xs text-gray-400 mt-3">
+              <p className="text-center text-[13px] text-gray-500 mt-3">
                 {sorted.length}개 중 {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, sorted.length)}번째
               </p>
             )}
@@ -957,18 +923,9 @@ function TripsContent() {
         {/* 초대받은 여행 */}
         {!dbLoading && roleFilter !== 'owner' && sortedInvited.length > 0 && (
           <div className="mt-12">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <div className="h-px flex-1 bg-gray-200" />
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
-                <h2 className="text-lg font-extrabold text-gray-700 whitespace-nowrap" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                  초대받은 여행
-                </h2>
-                <span className="text-xs font-semibold bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">{sortedInvited.length}</span>
-              </div>
-              <div className="h-px flex-1 bg-gray-200" />
+            <div className="flex items-center gap-2.5 mb-5 sm:mb-6">
+              <h2 className="text-[24px] sm:text-[30px] font-black tracking-[-0.02em]">초대받은 여행</h2>
+              <span className="text-[13px] font-bold bg-white border border-gray-200 text-gray-700 px-2.5 py-0.5 rounded-full">{sortedInvited.length}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -1122,7 +1079,7 @@ function TripsContent() {
           onClick={() => setMemberPopupTrip(null)}
         >
           <div
-            className="bg-white rounded-2xl w-full max-w-[360px] shadow-xl overflow-hidden"
+            className="bg-white rounded-3xl w-full max-w-[360px] shadow-xl overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -1170,7 +1127,7 @@ function TripsContent() {
             <div className="px-5 pb-5 pt-2">
               <button
                 onClick={() => setMemberPopupTrip(null)}
-                className="w-full h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="btn-secondary w-full"
               >
                 닫기
               </button>

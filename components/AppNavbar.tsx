@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Plus, FileSpreadsheet, User, LogOut, Plane, BookOpen, Headset, Download } from 'lucide-react'
+import { Plus, FileSpreadsheet, User, LogOut, Plane, BookOpen, Headset, Download, Globe } from 'lucide-react'
 import { signOut } from 'firebase/auth'
 import { auth, db } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
@@ -64,21 +64,20 @@ export function AppNavbar({
         {/* 로고 + 탭 (왼쪽 정렬) */}
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity flex-shrink-0">
-            <div className="w-5 h-5 rounded-full bg-blue-600" />
-            <span className="font-bold text-lg text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+            <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center">
+              <Globe className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="font-bold text-xl text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
               Voyalogue
             </span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-5 text-sm">
-            {active === 'trips'
-              ? <span className="text-blue-600 font-semibold">내 여행</span>
-              : <Link href="/trips" className="text-gray-500 hover:text-gray-900 transition-colors">내 여행</Link>
-            }
-            {active === 'collection'
-              ? <span className="text-blue-600 font-semibold">컬렉션</span>
-              : <Link href="/collection" className="text-gray-500 hover:text-gray-900 transition-colors">컬렉션</Link>
-            }
+          <div className="hidden lg:flex items-center gap-1">
+            {([['trips', '/trips', '내 여행'], ['collection', '/collection', '컬렉션']] as const).map(([key, href, label]) =>
+              active === key
+                ? <span key={key} className="h-10 px-4 inline-flex items-center rounded-full bg-white border border-gray-200 text-[15px] font-bold text-gray-900">{label}</span>
+                : <Link key={key} href={href} className="h-10 px-4 inline-flex items-center rounded-full text-[15px] text-gray-600 hover:text-gray-900 transition-colors">{label}</Link>
+            )}
           </div>
         </div>
 
@@ -88,7 +87,7 @@ export function AppNavbar({
           {onExcel && (
             <button
               onClick={onExcel}
-              className="hidden lg:flex items-center gap-1.5 px-4 py-2 border border-gray-200 hover:border-emerald-400 hover:text-emerald-600 text-gray-600 rounded-full text-sm font-semibold transition-colors"
+              className="hidden lg:flex items-center gap-1.5 h-10 px-4 bg-white border border-gray-200 hover:border-gray-400 text-gray-700 rounded-full text-[14px] font-bold transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 flex-shrink-0" />
               엑셀
@@ -101,7 +100,7 @@ export function AppNavbar({
             <button
               onClick={onReport}
               title="문의 / 버그 신고"
-              className="hidden lg:flex w-9 h-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:border-red-300 hover:text-red-500 transition-colors"
+              className="hidden lg:flex w-10 h-10 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-600 hover:border-gray-400 hover:text-gray-900 transition-colors"
             >
               <Headset className="w-4 h-4" />
             </button>
@@ -110,9 +109,10 @@ export function AppNavbar({
           <Link
             href="/trips/new"
             data-tour="create-trip"
-            className="flex items-center gap-1.5 px-2.5 lg:px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-sm font-semibold transition-colors"
+            aria-label="새 여행 만들기"
+            className="flex items-center justify-center gap-1.5 w-10 lg:w-auto h-10 lg:h-11 lg:px-5 bg-gray-900 hover:bg-gray-800 text-white rounded-full text-[15px] font-bold transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 flex-shrink-0" />
+            <Plus className="w-4 h-4 flex-shrink-0" />
             <span className="hidden lg:inline whitespace-nowrap">새 여행 만들기</span>
           </Link>
 

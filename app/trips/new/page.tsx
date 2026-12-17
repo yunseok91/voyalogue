@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Search, Calendar, Minus, Plus, MapPin, ChevronRight, Loader2, Sparkles, ImagePlus, X, ChevronDown } from 'lucide-react'
+import { Search, Calendar, Minus, Plus, ChevronRight, Loader2, Sparkles, ImagePlus, X, ChevronDown, Globe } from 'lucide-react'
 import { collection, addDoc, setDoc, doc, updateDoc, serverTimestamp, getDocs, query as firestoreQuery, limit } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { useAuthStore } from '@/features/auth/store'
@@ -14,6 +14,7 @@ import { loadGoogleMaps } from '@/lib/googleMaps'
 import { AiTripPlanner } from '@/components/AiTripPlanner'
 import { useScrollLock } from '@/hooks/useScrollLock'
 import { InfoTooltip } from '@/components/InfoTooltip'
+import { TripTicketCard } from '@/components/TripTicketCard'
 
 /* ── 타입 ──────────────────────────────────── */
 type Country = {
@@ -56,11 +57,6 @@ let countriesCache: Country[] | null = null
 
 /* ── 상수 ──────────────────────────────────── */
 const POPULAR_CODES = ['jp', 'fr', 'th', 'sg', 'us', 'es', 'id', 'kr', 'gb', 'vn', 'it', 'au']
-
-const EXISTING_TRIPS = [
-  { label: '파리, 프랑스', date: '2026.07.15 – 07.20  ·  5박 6일', from: '#8B5CF6', to: '#6D28D9' },
-  { label: '제주, 한국',   date: '2026.03.20 – 03.23  ·  3박 4일', from: '#10B981', to: '#059669' },
-]
 
 /* ── 유틸 ──────────────────────────────────── */
 function calcNights(start: string, end: string) {
@@ -228,12 +224,11 @@ function NewTripContent() {
   }, [newTripDayMetas.length > 0])
 
   /* ── 미리보기 ── */
-  const previewLabel   = selected?.label   || query || '도시를 선택하세요'
-  const previewFlagSvg = selected?.flagSvg || ''
-  const previewSub     = query
-    ? (startDate && endDate ? `${startDate} – ${endDate.slice(5)}` : '날짜 미정')
-    : '나라 · 날짜 미정'
-  const previewNight   = nightInfo ? (nightInfo.nights === 0 ? '당일치기' : `${nightInfo.nights}박 ${nightInfo.days}일`) : '0박 0일'
+  const previewLabel   = selected?.label   || query || '어디로 갈까요?'
+  const previewNight   = nightInfo ? (nightInfo.nights === 0 ? '당일치기' : `${nightInfo.nights}박 ${nightInfo.days}일`) : '날짜 미정'
+  const todayStr       = new Date().toISOString().slice(0, 10)
+  const previewStart   = startDate || todayStr
+  const previewEnd     = endDate || previewStart
   const canSubmit      = query.trim() && startDate && endDate && nightInfo !== null
 
   /* ── 도시 검색: 한국 도시 즉시 + Google Places 디바운스 ── */
@@ -375,54 +370,55 @@ function NewTripContent() {
   const showEmpty     = !showPopular && !hasCountries && !hasCities && !cityLoading
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="app-page flex flex-col overflow-x-hidden">
       {showAiPlanner && <AiTripPlanner onClose={() => setShowAiPlanner(false)} />}
 
 
       {/* Navbar */}
-      <nav className="h-14 sm:h-16 bg-white border-b border-gray-200 flex items-center px-4 sm:px-6 lg:px-10 relative flex-shrink-0">
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-5 h-5 rounded-full bg-blue-600" />
-          <span className="font-bold text-lg text-gray-900 hidden sm:block" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Voyalogue</span>
-        </div>
-        <Link href="/trips" className="ml-3 sm:ml-6 text-sm text-gray-500 hover:text-gray-900 transition-colors flex-shrink-0">
-          ← <span className="hidden sm:inline">내 여행으로</span><span className="sm:hidden">뒤로</span>
+      <nav className="nav-bar relative flex-shrink-0">
+        <Link href="/" className="flex items-center gap-2 flex-shrink-0 hover:opacity-80 transition-opacity">
+          <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center">
+            <Globe className="w-3.5 h-3.5 text-white" />
+          </div>
+          <span className="font-bold text-xl text-gray-900 hidden sm:block" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Voyalogue</span>
         </Link>
-        <span className="absolute left-1/2 -translate-x-1/2 text-sm font-semibold text-gray-900 whitespace-nowrap">새 여행 만들기</span>
+        <Link href="/trips" className="ml-3 sm:ml-6 h-10 px-4 inline-flex items-center rounded-full bg-white border border-gray-200 text-[14px] font-bold text-gray-700 hover:border-gray-400 transition-colors flex-shrink-0">
+          ← <span className="hidden sm:inline ml-1">내 여행으로</span><span className="sm:hidden ml-1">뒤로</span>
+        </Link>
       </nav>
 
       <div className="flex flex-1 overflow-hidden">
 
         {/* ── 왼쪽: 폼 ─────────────────────────── */}
-        <div className="w-full lg:w-[720px] flex-shrink-0 overflow-y-auto overflow-x-hidden bg-[#F8FAFC]">
+        <div className="w-full lg:w-[720px] flex-shrink-0 overflow-y-auto overflow-x-hidden bg-[#F6F7F9]">
           <form onSubmit={handleSubmit} className="px-4 sm:px-10 lg:px-20 py-6 sm:py-8 lg:py-10 flex flex-col gap-8">
 
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-gray-900 leading-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                새 여행 만들기
-              </h1>
-              <p className="mt-2 text-sm text-gray-500">여행 정보를 입력하고 일정을 바로 시작하세요.</p>
+              <h1 className="page-heading">새 여행 만들기</h1>
+              <p className="mt-2 text-[15px] text-gray-600">어디로, 언제 가는지만 넣으면 바로 일정을 짤 수 있어요.</p>
 
               {/* AI 플래너 배너 */}
               <button
                 type="button"
                 data-tour="ai-planner-btn"
                 onClick={() => setShowAiPlanner(true)}
-                className="mt-4 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white transition-all shadow-md shadow-blue-500/20 group"
+                className="mt-6 w-full flex items-center gap-4 px-5 sm:px-6 py-5 rounded-3xl bg-gray-900 hover:bg-gray-800 text-white transition-colors group text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-4 h-4 text-white" />
+                <div className="flex-1 min-w-0">
+                  <p className="flex items-center gap-1.5 text-[13px] font-bold text-blue-300">
+                    <Sparkles className="w-4 h-4" /> AI 일정 초안
+                  </p>
+                  <p className="mt-1.5 text-[19px] font-black leading-snug">AI에게 일정 맡기기</p>
+                  <p className="mt-1 text-[14px] text-gray-300 leading-relaxed">여행지·기간·스타일만 고르면 날짜별 식사·관광·교통 코스를 짜 줘요.</p>
                 </div>
-                <div className="text-left flex-1">
-                  <p className="text-sm font-bold leading-tight">AI로 여행 일정 자동 생성</p>
-                  <p className="text-xs text-white/70 mt-0.5">목적지·기간·여행 스타일을 입력하면 식사·관광·교통 일정을 자동으로 짜줘요</p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-white/60 group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
+                <span className="w-10 h-10 rounded-full bg-white text-gray-900 flex items-center justify-center flex-shrink-0">
+                  <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
               </button>
 
-              <div className="flex items-center gap-3 mt-4">
+              <div className="flex items-center gap-3 mt-6">
                 <div className="flex-1 h-px bg-gray-200" />
-                <span className="text-xs text-gray-400 font-medium">또는 직접 입력</span>
+                <span className="text-[13px] text-gray-500 font-bold">또는 직접 입력</span>
                 <div className="flex-1 h-px bg-gray-200" />
               </div>
             </div>
@@ -430,7 +426,7 @@ function NewTripContent() {
             {/* ── 도시/국가 검색 ── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1.5">
-                <label className="text-[13px] font-semibold text-gray-700">
+                <label className="field-label">
                   어디로 여행하시나요? <span className="text-blue-600">*</span>
                 </label>
                 <InfoTooltip text="나라·도시 이름으로 검색하거나 직접 입력할 수 있어요. 여행 카드에 표시되며 지도와 환율 계산에도 활용됩니다." width={220} />
@@ -449,13 +445,13 @@ function NewTripContent() {
                     onChange={e => handleQueryChange(e.target.value)}
                     onFocus={() => setOpen(true)}
                     autoComplete="off"
-                    className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder-gray-400 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                    className="field h-14 pl-11"
                   />
                 </div>
 
                 {/* ── 드롭다운 ── */}
                 {open && (
-                  <div className="absolute z-50 top-[calc(100%+6px)] left-0 w-full bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden">
+                  <div className="absolute z-50 top-[calc(100%+6px)] left-0 w-full bg-white border border-gray-200 rounded-3xl shadow-xl overflow-hidden">
 
                     {/* 인기 여행지 (입력 전) */}
                     {showPopular && (
@@ -467,7 +463,7 @@ function NewTripContent() {
                           {popularCountries.map(c => (
                             <li key={c.cca2}>
                               <button type="button" onMouseDown={() => selectCountry(c)}
-                                className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-left">
+                                className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors text-left">
                                 <Flag svg={c.flagSvg} alt={c.name} />
                                 <span className="text-sm text-gray-800 font-medium flex-1">{c.name}</span>
                                 <span className="text-xs text-gray-400 flex-shrink-0">{c.capital}</span>
@@ -490,7 +486,7 @@ function NewTripContent() {
                               {countryMatches.map(c => (
                                 <li key={c.cca2}>
                                   <button type="button" onMouseDown={() => selectCountry(c)}
-                                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-left">
+                                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors text-left">
                                     <Flag svg={c.flagSvg} alt={c.name} />
                                     <div className="flex-1 min-w-0">
                                       <span className="text-sm text-gray-800 font-medium">{c.name}</span>
@@ -521,7 +517,7 @@ function NewTripContent() {
                                   return (
                                     <li key={i}>
                                       <button type="button" onMouseDown={() => selectCity(s)}
-                                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-left">
+                                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors text-left">
                                         <Flag svg={found?.flagSvg ?? ''} alt={s.countryName} />
                                         <span className="text-sm text-gray-800 font-medium flex-1">{s.city}</span>
                                         {s.countryName && (
@@ -553,7 +549,7 @@ function NewTripContent() {
                             setSelected({ label, countryCode: '', flagSvg: '' })
                             setOpen(false)
                           }}
-                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-blue-50 transition-colors text-left"
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left"
                         >
                           <Plus className="w-4 h-4 text-blue-500 flex-shrink-0" />
                           <span className="text-sm text-blue-600 font-semibold">"{query.trim()}" 직접 추가하기</span>
@@ -567,29 +563,29 @@ function NewTripContent() {
 
             {/* ── 여행 기간 ── */}
             <div className="flex flex-col gap-2">
-              <label className="text-[13px] font-semibold text-gray-700">
+              <label className="field-label">
                 여행 기간 <span className="text-blue-600">*</span>
               </label>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-gray-400">출발일</span>
+                  <span className="text-[13px] font-semibold text-gray-500">출발일</span>
                   <div className="relative min-w-0">
                     <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     <input type="date" value={startDate} onChange={e => setStart(e.target.value)}
-                      className="w-full max-w-full min-w-0 pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all appearance-none" />
+                      className="field max-w-full min-w-0 pl-10 appearance-none" />
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-gray-400">종료일</span>
+                  <span className="text-[13px] font-semibold text-gray-500">종료일</span>
                   <div className="relative min-w-0">
                     <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     <input type="date" value={endDate} min={startDate || undefined} onChange={e => setEnd(e.target.value)}
-                      className="w-full max-w-full min-w-0 pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all appearance-none" />
+                      className="field max-w-full min-w-0 pl-10 appearance-none" />
                   </div>
                 </div>
               </div>
               {nightInfo && (
-                <p className="text-xs text-blue-600 font-semibold pl-1">
+                <p className="text-[14px] text-blue-700 font-bold pl-1">
                   {nightInfo.nights === 0 ? '당일치기 일정' : `${nightInfo.nights}박 ${nightInfo.days}일 일정`}
                 </p>
               )}
@@ -598,10 +594,10 @@ function NewTripContent() {
             {/* ── 여행 인원 ── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1.5">
-                <label className="text-[13px] font-semibold text-gray-700">여행 인원</label>
+                <label className="field-label">여행 인원</label>
                 <InfoTooltip text="함께 여행하는 총 인원수입니다. 정산 시 1인당 부담 금액 계산과 멤버 초대 인원 제한에 사용됩니다." width={210} />
               </div>
-              <div data-tour="people-count" className="flex items-center w-fit bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div data-tour="people-count" className="flex items-center w-fit bg-white border border-gray-200 rounded-full overflow-hidden">
                 <button type="button" onClick={() => setPeople(p => Math.max(1, p - 1))}
                   className="w-12 h-12 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors">
                   <Minus className="w-4 h-4" />
@@ -617,9 +613,9 @@ function NewTripContent() {
             {/* ── 여행 예산 ── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1.5">
-                <label className="text-[13px] font-semibold text-gray-700">
+                <label className="field-label">
                   여행 예산
-                  <span className="text-gray-400 font-normal text-[12px] ml-1">(만원 단위, 선택)</span>
+                  <span className="text-gray-400 font-normal text-[13px] ml-1">(만원 단위, 선택)</span>
                 </label>
                 <InfoTooltip text="전체 여행 예산을 만원 단위로 입력하세요. 실제 지출 합계와 비교해 예산 현황을 보여주며, 일별로 나눠 배정할 수도 있어요." width={220} />
               </div>
@@ -634,12 +630,12 @@ function NewTripContent() {
                     if (v > 0 && newTripDayMetas.length > 0) setShowDayBudgets(true)
                   }}
                   placeholder="0"
-                  className="flex-1 py-3 px-4 rounded-xl border border-gray-200 bg-white text-gray-900 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                  className="field flex-1 w-auto"
                 />
-                <span className="text-sm font-medium text-gray-500 flex-shrink-0">만원</span>
+                <span className="text-[15px] font-medium text-gray-500 flex-shrink-0">만원</span>
               </div>
               {budget > 0 && (
-                <p className="text-xs text-blue-600 font-medium pl-1">
+                <p className="text-[13px] text-gray-500 font-medium pl-1">
                   = {(budget * 10000).toLocaleString()}원
                 </p>
               )}
@@ -649,9 +645,7 @@ function NewTripContent() {
                     setBudget(v)
                     if (newTripDayMetas.length > 0) setShowDayBudgets(true)
                   }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                      budget === v ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-500 hover:border-blue-400 hover:text-blue-600'
-                    }`}>
+                    className={`${budget === v ? 'chip-active' : 'chip'} h-9 px-3.5 text-[13px]`}>
                     {v}만원
                   </button>
                 ))}
@@ -663,7 +657,7 @@ function NewTripContent() {
                   <button
                     type="button"
                     onClick={() => setShowDayBudgets(v => !v)}
-                    className="flex items-center gap-1.5 text-[13px] font-semibold text-gray-500 hover:text-blue-600 transition-colors w-fit"
+                    className="flex items-center gap-1.5 min-h-[40px] text-[14px] font-bold text-gray-600 hover:text-gray-900 transition-colors w-fit"
                   >
                     <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showDayBudgets ? '' : '-rotate-90'}`} />
                     일별 예산
@@ -688,7 +682,7 @@ function NewTripContent() {
                       : 0
 
                     return (
-                      <div className="bg-gray-50 rounded-xl px-4 py-3 flex flex-col gap-3">
+                      <div className="app-card rounded-2xl px-4 py-3 flex flex-col gap-3">
 
                         {/* 배정 현황 바 */}
                         {hasTotalBudget && (
@@ -759,7 +753,7 @@ function NewTripContent() {
                                 placeholder="미설정"
                                 min={0}
                                 max={maxMan}
-                                className="w-24 px-3 py-2 rounded-lg border border-gray-200 text-sm text-right text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all bg-white placeholder:text-left"
+                                className="w-24 h-10 px-3 rounded-xl border border-gray-200 text-sm text-right text-gray-900 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 transition-all bg-white placeholder:text-left"
                               />
                               <div className="flex flex-col items-end w-10 flex-shrink-0">
                                 <span className="text-xs text-gray-500">만원</span>
@@ -791,13 +785,13 @@ function NewTripContent() {
             {/* ── 대표 사진 · 테마 컬러 ── */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1.5">
-                <label className="text-[13px] font-semibold text-gray-700">대표 사진 · 테마 컬러</label>
+                <label className="field-label">대표 사진 · 테마 컬러</label>
                 <InfoTooltip text="내 여행 목록 카드의 배경입니다. 여행 사진을 업로드하거나 원하는 색상을 선택하세요. 나중에 여행 상세 페이지에서도 변경 가능합니다." width={230} />
               </div>
 
               {/* 사진 업로드 */}
               {coverPhotoPreview ? (
-                <div data-tour="cover-photo" className="relative w-full h-28 rounded-xl overflow-hidden border border-gray-200 group">
+                <div data-tour="cover-photo" className="relative w-full h-28 rounded-2xl overflow-hidden border border-gray-200 group">
                   <img src={coverPhotoPreview} alt="커버" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button type="button" onClick={() => coverFileRef.current?.click()}
@@ -812,9 +806,9 @@ function NewTripContent() {
                 </div>
               ) : (
                 <button type="button" data-tour="cover-photo" onClick={() => coverFileRef.current?.click()}
-                  className="w-full h-20 rounded-xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50/40 flex flex-col items-center justify-center gap-1 transition-colors text-gray-400 hover:text-blue-500">
+                  className="w-full h-20 rounded-2xl border-2 border-dashed border-gray-300 bg-white hover:border-gray-900 flex flex-col items-center justify-center gap-1 transition-colors text-gray-500 hover:text-gray-900">
                   <ImagePlus className="w-5 h-5" />
-                  <span className="text-xs font-medium">사진 업로드 (선택)</span>
+                  <span className="text-[13px] font-bold">사진 올리기 (선택)</span>
                 </button>
               )}
               <input ref={coverFileRef} type="file" accept="image/*" className="hidden"
@@ -829,7 +823,7 @@ function NewTripContent() {
               {/* 색상 — 대표 사진 없을 때 */}
               {!coverPhotoPreview && (
                 <>
-                  <p className="text-xs text-gray-400">또는 카드 색상을 선택하세요.</p>
+                  <p className="text-[13px] text-gray-500">또는 카드 색을 골라요.</p>
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     {THEME_COLORS.slice(0, 5).map((c, i) => (
                       <button key={c.id} type="button"
@@ -837,7 +831,7 @@ function NewTripContent() {
                         className="relative w-10 h-10 rounded-full transition-transform hover:scale-110 flex-shrink-0"
                         style={{ background: `linear-gradient(135deg, ${c.from}, ${c.to})` }}>
                         {!useCustom && themeIdx === i && (
-                          <span className="absolute inset-0 rounded-full ring-2 ring-offset-2 ring-blue-600" />
+                          <span className="absolute inset-0 rounded-full ring-2 ring-offset-2 ring-gray-900" />
                         )}
                       </button>
                     ))}
@@ -855,7 +849,7 @@ function NewTripContent() {
                           </svg>
                         )}
                       </div>
-                      {useCustom && <span className="absolute inset-0 rounded-full ring-2 ring-offset-2 ring-blue-600 pointer-events-none" />}
+                      {useCustom && <span className="absolute inset-0 rounded-full ring-2 ring-offset-2 ring-gray-900 pointer-events-none" />}
                     </label>
                     {useCustom && <span className="text-xs font-mono text-gray-500">{customColor.toUpperCase()}</span>}
                   </div>
@@ -867,9 +861,9 @@ function NewTripContent() {
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <label className="text-[13px] font-semibold text-gray-700">
+                  <label className="field-label">
                     여행 제목
-                    <span className="text-gray-400 font-normal text-[12px] ml-1">(선택)</span>
+                    <span className="text-gray-400 font-normal text-[13px] ml-1">(선택)</span>
                   </label>
                   <InfoTooltip text="여행 카드에 표시될 이름입니다. 비워두면 도시명이 자동으로 표시됩니다. 예: '도쿄의 봄', '파리 첫 여행'" width={210} />
                 </div>
@@ -880,12 +874,12 @@ function NewTripContent() {
               <input type="text" placeholder="예: 도쿄의 봄, 파리 첫 여행…" value={tripTitle}
                 onChange={e => setTitle(e.target.value.slice(0, 20))}
                 maxLength={20}
-                className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder-gray-400 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all" />
+                className="field" />
             </div>
 
             {/* ── CTA ── */}
             <button type="submit" disabled={!canSubmit || loading}
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl text-base font-bold transition-colors flex items-center justify-center gap-2">
+              className="btn-primary w-full h-14 text-[17px]">
               {loading
                 ? <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 : <>여행 만들기 <ChevronRight className="w-5 h-5" /></>
@@ -895,56 +889,33 @@ function NewTripContent() {
         </div>
 
         {/* ── 오른쪽: 미리보기 패널 ──────────────── */}
-        <div className="hidden lg:flex flex-1 bg-[#EFF6FF] flex-col items-center justify-center px-8 lg:px-16 gap-6 overflow-y-auto py-10">
-          <div className="w-full max-w-[440px] flex flex-col gap-4">
-            <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider">미리보기</p>
-
-            <div className="w-full rounded-3xl overflow-hidden border border-white/60 shadow-lg bg-white">
-              <div className="h-44 p-6 flex flex-col justify-between transition-all duration-300"
-                style={coverPhotoPreview ? {
-                  backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.55) 100%), url(${coverPhotoPreview})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                } : { background: `linear-gradient(135deg, ${activeFrom}, ${activeTo})` }}>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-6 h-6 text-white/80" />
-                  {previewFlagSvg && (
-                    <img src={previewFlagSvg} alt="" width={28} height={20}
-                      className="rounded-[3px] object-cover shadow-md border border-white/20" />
-                  )}
-                </div>
-                <div>
-                  <p className="text-xl font-bold text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                    {previewLabel}
-                  </p>
-                  <p className="text-sm text-white/70 mt-0.5">{previewSub}</p>
-                </div>
-              </div>
-              <div className="px-6 py-4 flex items-center justify-between">
-                <span className="text-sm font-semibold text-gray-900">{previewNight}</span>
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-600">{people}명</span>
-              </div>
+        <div className="hidden lg:flex flex-1 bg-white border-l border-gray-200 flex-col items-center justify-center px-8 lg:px-16 gap-6 overflow-y-auto py-10">
+          <div className="w-full max-w-[400px] flex flex-col gap-5">
+            <div>
+              <p className="text-[13px] font-bold text-gray-500">미리보기</p>
+              <p className="mt-1 text-[22px] font-black tracking-[-0.02em]">내 여행 목록에 이렇게 보여요</p>
             </div>
 
-            <p className="text-xs text-gray-400 text-center">내 여행 목록에 추가됩니다</p>
-            <div className="flex flex-col gap-2">
-              {EXISTING_TRIPS.map((t, i) => (
-                <div key={i} className="w-full rounded-2xl overflow-hidden border border-gray-200 bg-white flex"
-                  style={{ opacity: i === 0 ? 0.5 : 0.25 }}>
-                  <div className="w-16 flex-shrink-0" style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }} />
-                  <div className="px-4 py-3">
-                    <p className="text-sm font-bold text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{t.label}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{t.date}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {/* 내 여행 목록과 같은 탑승권 카드 */}
+            <TripTicketCard
+              city={previewLabel}
+              title={tripTitle || undefined}
+              startDate={previewStart}
+              endDate={previewEnd}
+              nightsLabel={previewNight}
+              days={nightInfo?.days ?? 1}
+              status="upcoming"
+              coverStyle={coverPhotoPreview
+                ? { backgroundImage: `url(${coverPhotoPreview})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                : { background: `linear-gradient(135deg, ${activeFrom}, ${activeTo})` }}
+              members={[{ id: user?.uid ?? 'me', name: user?.displayName ?? '나', photoURL: user?.photoURL ?? undefined }]}
+              roles={['owner']}
+              notchColor="#FFFFFF"
+            />
 
-            <div className="flex justify-center">
-              <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
-                생성 후 플래너 화면으로 이동합니다
-              </span>
-            </div>
+            <p className="text-[14px] text-gray-500 text-center leading-relaxed">
+              {people}명이 함께 가는 여행이에요. 만들고 나면 바로 일정 화면으로 넘어가요.
+            </p>
           </div>
         </div>
       </div>

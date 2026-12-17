@@ -72,7 +72,7 @@ interface Props {
 
 export function TripTicketCard({
   city, title, startDate, endDate, nightsLabel, days, status, coverStyle, textDark,
-  members, roles, notchColor = '#F8FAFC', size = 'md',
+  members, roles, notchColor = '#F6F7F9', size = 'md',
   extraChips, coverTopRight, overlay, footer, dim, highlight, onMembersClick,
 }: Props) {
   const [cityName, country = ''] = city.split(',').map(s => s.trim())

@@ -114,8 +114,9 @@ function getCountryCode(name: string): string {
   return COUNTRY_CODES[name.trim()] ?? 'un'
 }
 
+/* 카드에 작은 배지로 올리므로 작은 이미지(w160)면 충분 */
 function flagUrl(code: string): string {
-  return `https://flagcdn.com/w640/${code.toLowerCase()}.png`
+  return `https://flagcdn.com/w160/${code.toLowerCase()}.png`
 }
 
 function parseCountry(trip: Trip): string {
@@ -242,7 +243,7 @@ function CollectionContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F3]" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="app-page">
       <AppNavbar active="collection" onReport={() => setShowReport(true)} />
       {showReport && user && <ReportModal user={user} onClose={() => setShowReport(false)} />}
 
@@ -262,14 +263,14 @@ function CollectionContent() {
               <button
                 onClick={() => setConfirmDelete(null)}
                 disabled={deleting}
-                className="flex-1 h-12 rounded-2xl border border-gray-200 text-[15px] font-bold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="btn-secondary flex-1"
               >
                 취소
               </button>
               <button
                 onClick={() => handleDeleteCountry(confirmDelete)}
                 disabled={deleting}
-                className="flex-1 h-12 rounded-2xl bg-red-600 text-[15px] font-bold text-white hover:bg-red-700 transition-colors disabled:opacity-60"
+                className="flex-1 h-12 rounded-full bg-red-600 text-[15px] font-bold text-white hover:bg-red-700 transition-colors disabled:opacity-60"
               >
                 {deleting ? '삭제 중…' : '삭제'}
               </button>
@@ -278,28 +279,26 @@ function CollectionContent() {
         </div>
       )}
 
-      <main className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 sm:pt-8 pb-16">
+      <main className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-16 pt-6 sm:pt-10 pb-16">
 
         {/* 헤더 */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="page-heading mb-1" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-              내 여행 컬렉션
-            </h1>
-            <p className="text-sm text-gray-500">방문했거나 계획 중인 나라들을 모아보세요.</p>
+            <h1 className="page-heading">내 여행 컬렉션</h1>
+            <p className="mt-2 text-[15px] text-gray-600">다녀왔거나 갈 예정인 나라를 모아 봤어요.</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="bg-white border border-gray-200 rounded-xl px-4 sm:px-5 py-3 text-center">
-              <p className="text-xl font-extrabold text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+            <div className="app-card rounded-2xl px-5 py-3 text-center min-w-[88px]">
+              <p className="text-[24px] font-black text-gray-900 leading-tight">
                 {loading ? '–' : countries.filter(c => !c.pendingDelete).length}
               </p>
-              <p className="text-xs text-gray-500 mt-0.5">방문 나라</p>
+              <p className="text-[13px] text-gray-500">방문 나라</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl px-4 sm:px-5 py-3 text-center">
-              <p className="text-xl font-extrabold text-gray-900" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+            <div className="app-card rounded-2xl px-5 py-3 text-center min-w-[88px]">
+              <p className="text-[24px] font-black text-gray-900 leading-tight">
                 {loading ? '–' : trips.filter(t => !t.pendingDelete).length}
               </p>
-              <p className="text-xs text-gray-500 mt-0.5">총 여행</p>
+              <p className="text-[13px] text-gray-500">총 여행</p>
             </div>
           </div>
         </div>
@@ -308,22 +307,21 @@ function CollectionContent() {
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden animate-pulse">
-                <div className="h-[120px] sm:h-[160px] bg-gray-200" />
-                <div className="px-4 py-3 flex flex-col gap-1.5">
-                  <div className="h-3 w-20 bg-gray-200 rounded" />
-                  <div className="h-3 w-14 bg-gray-200 rounded" />
+              <div key={i} className="app-card p-5 sm:p-6 min-h-[168px] flex flex-col justify-between animate-pulse">
+                <div className="w-14 h-10 rounded-lg bg-gray-200" />
+                <div className="flex flex-col gap-2">
+                  <div className="h-5 w-20 bg-gray-200 rounded" />
+                  <div className="h-3 w-28 bg-gray-200 rounded" />
                 </div>
               </div>
             ))}
           </div>
         ) : countries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
-            <Globe className="w-10 h-10" />
-            <p className="text-sm font-medium">아직 여행 기록이 없어요</p>
-            <Link href="/trips/new" className="mt-1 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
-              첫 여행 만들기
-            </Link>
+          <div className="app-card flex flex-col items-center justify-center py-20 px-4 gap-3 text-gray-500 text-center">
+            <Globe className="w-10 h-10 text-gray-300" />
+            <p className="text-[17px] font-bold text-gray-900">아직 여행 기록이 없어요</p>
+            <p className="text-[15px]">여행을 만들면 나라별로 여기에 모여요.</p>
+            <Link href="/trips/new" className="btn-primary mt-2">첫 여행 만들기</Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -333,55 +331,41 @@ function CollectionContent() {
                 ((country.deletedAtMs + 24 * 60 * 60 * 1000) - Date.now()) / (60 * 60 * 1000)
               ))
               const cardInner = (
-                <div className={`bg-white rounded-2xl overflow-hidden border transition-all duration-200 ${
-                  isPending
-                    ? 'border-red-200'
-                    : 'border-gray-200 hover:shadow-xl hover:border-gray-300'
+                <div className={`app-card relative p-5 sm:p-6 min-h-[168px] h-full flex flex-col justify-between gap-4 transition-all duration-200 ${
+                  isPending ? 'border-red-200' : 'hover:border-gray-300 hover:shadow-sm group-hover:-translate-y-0.5'
                 }`} style={isPending ? { filter: 'grayscale(80%)', opacity: 0.45 } : {}}>
-                  {/* 국기 배경 */}
-                  <div className="h-[130px] sm:h-[175px] relative overflow-hidden">
-                    <img
-                      src={flagUrl(country.countryCode)}
-                      alt={country.key}
-                      className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${!isPending ? 'group-hover:scale-105' : ''}`}
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-                    <div className="relative h-full flex flex-col justify-between p-4 sm:p-5">
-                      <Globe className="w-5 h-5 text-white/70 drop-shadow" />
-                      <div>
-                        <p
-                          className="text-white font-bold text-xl sm:text-2xl leading-tight"
-                          style={{ fontFamily: 'Space Grotesk, sans-serif', textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}
-                        >
-                          {country.key}
-                        </p>
-                        <p className="text-white/75 text-xs sm:text-sm mt-0.5 font-medium">
-                          {country.tripCount}번의 여행
-                        </p>
-                      </div>
-                    </div>
+                  <div className="flex items-start justify-between gap-2">
+                    {/* 국기 배지 — 나라를 못 알아보면 지구 아이콘 */}
+                    {country.countryCode && country.countryCode !== 'un' ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={flagUrl(country.countryCode)}
+                        alt=""
+                        className="w-14 h-10 sm:w-16 sm:h-11 rounded-lg object-cover border border-gray-200 flex-shrink-0"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="w-14 h-10 sm:w-16 sm:h-11 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                        <Globe className="w-5 h-5 text-gray-400" />
+                      </span>
+                    )}
+                    {isPending ? (
+                      <span className="text-[12px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-600">삭제 예정</span>
+                    ) : (
+                      <span className={`text-[12px] font-bold px-2.5 py-1 rounded-full ${
+                        country.upcoming ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'
+                      }`}>
+                        {country.upcoming ? '예정' : '다녀옴'}
+                      </span>
+                    )}
                   </div>
-                  {/* 카드 하단 */}
-                  <div className="px-4 sm:px-5 py-3 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-[11px] sm:text-xs text-gray-400">
-                        {formatYearMonth(country.lastDate)}
-                      </p>
-                      {!isPending && (
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-                          country.upcoming ? 'bg-blue-50 text-blue-500' : 'bg-gray-100 text-gray-400'
-                        }`}>
-                          {country.upcoming ? '예정' : '방문'}
-                        </span>
-                      )}
-                      {isPending && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-red-100 text-red-500">
-                          삭제 예정
-                        </span>
-                      )}
-                    </div>
+                  <div className="min-w-0 pr-8">
+                    <p className="text-[20px] sm:text-[24px] font-black tracking-[-0.02em] leading-tight text-gray-900 break-keep">
+                      {country.key}
+                    </p>
+                    <p className="text-[13px] sm:text-[14px] text-gray-500 mt-1">
+                      여행 {country.tripCount}번 · {formatYearMonth(country.lastDate)}
+                    </p>
                   </div>
                 </div>
               )
@@ -389,22 +373,22 @@ function CollectionContent() {
               return (
                 <div key={country.key} className="relative group">
                   {isPending ? (
-                    <div>{cardInner}</div>
+                    <div className="h-full">{cardInner}</div>
                   ) : (
-                    <Link href={`/trips?country=${encodeURIComponent(country.key)}`}>
+                    <Link href={`/trips?country=${encodeURIComponent(country.key)}`} className="block h-full">
                       {cardInner}
                     </Link>
                   )}
 
                   {/* pending 오버레이 */}
                   {isPending && (
-                    <div className="absolute inset-0 z-10 rounded-2xl flex flex-col items-center justify-center gap-2 pointer-events-none">
+                    <div className="absolute inset-0 z-10 rounded-3xl flex flex-col items-center justify-center gap-2 pointer-events-none">
                       <span className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-500 text-white shadow-md">
                         {remainHours}시간 후 삭제
                       </span>
                       <button
                         onClick={() => handleRestoreCountry(country.key)}
-                        className="text-[11px] font-bold px-4 py-1.5 rounded-full bg-white text-gray-800 hover:bg-gray-50 shadow-lg transition-all pointer-events-auto"
+                        className="min-h-[40px] text-sm font-bold px-5 rounded-full bg-white text-gray-800 hover:bg-gray-50 shadow-lg transition-all pointer-events-auto"
                       >
                         복원하기
                       </button>
@@ -415,10 +399,11 @@ function CollectionContent() {
                   {!isPending && (
                     <button
                       onClick={e => { e.preventDefault(); e.stopPropagation(); setConfirmDelete(country.key) }}
-                      className="absolute bottom-2.5 right-3 z-10 w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center hover:bg-red-50 hover:border-red-200 transition-all opacity-0 group-hover:opacity-100"
+                      className="absolute bottom-4 right-4 z-10 w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-red-50 hover:border-red-200 transition-all [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                       title="삭제"
+                      aria-label={`${country.key} 삭제`}
                     >
-                      <Trash2 className="w-3.5 h-3.5 text-gray-400 hover:text-red-500 transition-colors" />
+                      <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500 transition-colors" />
                     </button>
                   )}
                 </div>
@@ -426,12 +411,12 @@ function CollectionContent() {
             })}
 
             {/* 새 여행 추가 카드 */}
-            <Link href="/trips/new">
-              <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50/30 transition-all min-h-[200px] sm:min-h-[260px] flex flex-col items-center justify-center gap-3 group">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center transition-colors">
-                  <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400 group-hover:text-blue-500 transition-colors" />
+            <Link href="/trips/new" className="block h-full">
+              <div className="rounded-3xl border-2 border-dashed border-gray-300 hover:border-gray-900 transition-all min-h-[168px] h-full flex flex-col items-center justify-center gap-3 group">
+                <div className="w-11 h-11 rounded-full bg-white border border-gray-200 group-hover:bg-gray-900 group-hover:border-gray-900 flex items-center justify-center transition-colors">
+                  <Plus className="w-5 h-5 text-gray-500 group-hover:text-white transition-colors" />
                 </div>
-                <p className="text-xs sm:text-sm font-semibold text-gray-400 group-hover:text-blue-500 transition-colors">
+                <p className="text-[14px] font-bold text-gray-500 group-hover:text-gray-900 transition-colors">
                   새 여행 추가
                 </p>
               </div>

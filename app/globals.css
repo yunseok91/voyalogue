@@ -36,7 +36,7 @@
 @layer components {
   /* 모든 페이지 공통 Navbar 높이 + 좌우 패딩 */
   .nav-bar {
-    @apply h-14 sm:h-16 bg-white border-b border-gray-200
+    @apply h-16 sm:h-[72px] bg-[#F6F7F9] border-b border-gray-200
            flex items-center px-4 sm:px-6 lg:px-10;
   }
 
@@ -59,7 +59,42 @@
 
   /* 페이지 메인 제목 */
   .page-heading {
-    @apply text-2xl sm:text-[28px] font-extrabold text-gray-900;
+    @apply text-[28px] sm:text-[40px] font-black tracking-[-0.02em] leading-tight text-gray-900;
+  }
+
+  /* ── 로그인 후 화면 공통 (랜딩과 같은 결) ──
+     바탕 #F6F7F9 · 흰 카드 rounded-3xl · 주 버튼은 검정 알약 · 선택된 칩도 검정 */
+  .app-page {
+    @apply min-h-screen bg-[#F6F7F9] text-gray-900 break-keep;
+  }
+  .app-card {
+    @apply bg-white border border-gray-200 rounded-3xl;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full
+           bg-gray-900 hover:bg-gray-800 text-white text-[15px] font-bold transition-colors
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full
+           bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 text-[15px] font-bold transition-colors
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[14px] font-bold whitespace-nowrap
+           bg-white border border-gray-200 text-gray-600 hover:border-gray-400 hover:text-gray-900 transition-colors;
+  }
+  .chip-active {
+    @apply inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[14px] font-bold whitespace-nowrap
+           bg-gray-900 border border-gray-900 text-white transition-colors;
+  }
+  .field {
+    @apply w-full h-12 px-4 rounded-2xl border border-gray-200 bg-white text-gray-900 text-[15px]
+           placeholder-gray-400 outline-none transition-all
+           focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5;
+  }
+  .field-label {
+    @apply text-[15px] font-bold text-gray-900;
   }
 
   /* 랜딩 섹션 제목 */
