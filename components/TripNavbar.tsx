@@ -154,53 +154,52 @@ export function TripNavbar({
   const closeMenu = () => setShowMenu(false)
 
   return (
-    <nav className="bg-white border-b border-gray-200 flex-shrink-0 z-20">
+    <nav className="bg-[#F6F7F9] border-b border-gray-200 flex-shrink-0 z-20">
 
       {/* ── 줄 1 ── */}
-      <div className="h-12 sm:h-14 flex items-center px-4 sm:px-6 gap-2">
+      <div className="h-16 sm:h-[72px] flex items-center px-3 sm:px-6 gap-2 sm:gap-3">
 
         {/* 뒤로 */}
         <Link
           href="/trips"
-          className="flex items-center gap-0.5 text-sm text-gray-500 hover:text-gray-900 transition-colors flex-shrink-0 min-w-[28px] min-h-[36px] justify-center"
+          aria-label="내 여행으로"
+          className="flex items-center justify-center gap-1 flex-shrink-0 h-11 min-w-[44px] lg:pl-3 lg:pr-4 rounded-full bg-white border border-gray-200 hover:border-gray-400 text-[14px] font-bold text-gray-700 transition-colors"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-5 h-5" />
           <span className="hidden lg:inline">내 여행</span>
         </Link>
-        <div className="h-4 w-px bg-gray-200 hidden sm:block flex-shrink-0" />
 
         {/* 여행 정보 */}
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          <div className="w-6 h-6 rounded-md flex-shrink-0 overflow-hidden" style={swatchStyle} />
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex-shrink-0 overflow-hidden" style={swatchStyle} />
           <div className="flex flex-col min-w-0">
-            <span className="font-bold text-gray-900 text-sm truncate leading-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+            <span className="font-black text-gray-900 text-[16px] sm:text-[19px] tracking-[-0.02em] truncate leading-tight">
               {title || city}
             </span>
-            {title && <span className="text-[11px] text-gray-400 leading-tight truncate">{city}</span>}
+            <span className="text-[12px] sm:text-[13px] text-gray-500 leading-tight truncate">
+              {title ? `${city} · ` : ''}{startDate.slice(5).replace('-', '/')} – {endDate.slice(5).replace('-', '/')} · {nights === 0 ? '당일치기' : `${nights}박 ${nights + 1}일`}
+            </span>
           </div>
-          <span className="text-xs text-gray-400 flex-shrink-0 hidden xl:block">
-            {startDate.slice(5).replace('-', '/')} – {endDate.slice(5).replace('-', '/')} · {nights}박
-          </span>
           {user && (
             isOwner ? (
-              <span className="flex-shrink-0 flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white">
-                <Crown className="w-2.5 h-2.5" />방장
+              <span className="flex-shrink-0 flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">
+                <Crown className="w-3 h-3" />방장
               </span>
             ) : (isTreasurer || isDriver) ? (
               <div className="flex items-center gap-1 flex-shrink-0">
                 {isTreasurer && (
-                  <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-white">
-                    <Wallet className="w-2.5 h-2.5" />총무
+                  <span className="flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                    <Wallet className="w-3 h-3" />총무
                   </span>
                 )}
                 {isDriver && (
-                  <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">
-                    <Car className="w-2.5 h-2.5" />운전자
+                  <span className="flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                    <Car className="w-3 h-3" />운전자
                   </span>
                 )}
               </div>
             ) : (
-              <span className="flex-shrink-0 flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+              <span className="flex-shrink-0 flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-gray-200 text-gray-700">
                 게스트
               </span>
             )
@@ -209,9 +208,10 @@ export function TripNavbar({
             <button
               onClick={onEditTrip}
               title="여행 정보 편집"
-              className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              aria-label="여행 정보 편집"
+              className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-900 hover:bg-white transition-colors"
             >
-              <Edit2 className="w-3.5 h-3.5" />
+              <Edit2 className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -219,20 +219,20 @@ export function TripNavbar({
         {/* ── 현지 시간 (데스크탑 2줄) ── */}
         {localInfo && (
           <div className="hidden sm:flex flex-col items-end flex-shrink-0 text-right pr-1">
-            <span className="text-sm font-bold text-gray-800 tabular-nums leading-tight">{localInfo.time}</span>
-            <span className="text-[10px] text-gray-400 leading-tight whitespace-nowrap">{localInfo.dateFull} ({localInfo.offset})</span>
+            <span className="text-[15px] font-bold text-gray-900 tabular-nums leading-tight">{localInfo.time}</span>
+            <span className="text-[12px] text-gray-500 leading-tight whitespace-nowrap">현지 {localInfo.dateFull} ({localInfo.offset})</span>
           </div>
         )}
 
         {/* ── 데스크탑 액션 (sm 이상) ── */}
-        <div className="hidden sm:flex items-center gap-1.5 flex-shrink-0">
+        <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
 
           {/* 멤버 버튼 */}
           <button
             onClick={onMemberClick}
             data-tour="member-btn"
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded-full border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-colors"
-            title="멤버 목록"
+            className="flex items-center gap-2 h-11 pl-1.5 pr-3.5 rounded-full bg-white border border-gray-200 hover:border-gray-400 transition-colors"
+            title="같이 가는 사람"
           >
             <div className="flex items-center gap-1">
               <div className="flex -space-x-2">
@@ -256,16 +256,17 @@ export function TripNavbar({
                 <div className="min-w-[22px] h-[22px] px-1 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-[9px] font-bold text-gray-500">+{members.length - 3}</div>
               )}
             </div>
-            <span className="hidden lg:inline text-xs font-semibold text-gray-600">{isOwner ? '멤버 편집' : '멤버'}</span>
-            <Users className="w-3.5 h-3.5 text-gray-400" />
+            <span className="hidden lg:inline text-[14px] font-bold text-gray-900">{isOwner ? '멤버 편집' : `같이 가는 사람 ${members.length}`}</span>
+            <Users className="w-4 h-4 text-gray-500 lg:hidden" />
           </button>
 
           {/* 탈퇴 */}
           {onLeaveTrip && user && currentMember && !currentMember.left && (
             <button
               onClick={onLeaveTrip}
-              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 active:bg-red-100 transition-colors flex-shrink-0"
-              title="여행 탈퇴"
+              className="w-11 h-11 flex items-center justify-center rounded-full bg-white border border-gray-200 hover:bg-red-50 hover:border-red-200 text-gray-500 hover:text-red-600 transition-colors flex-shrink-0"
+              title="여행 나가기"
+              aria-label="여행 나가기"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -276,10 +277,11 @@ export function TripNavbar({
             <button
               onClick={() => setShowMenu(true)}
               data-tour="menu-btn"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 active:bg-blue-50 transition-colors"
+              aria-label="메뉴"
+              className="flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-white border border-gray-200 text-gray-900 hover:border-gray-400 transition-colors"
             >
-              <Menu className="w-4 h-4" />
-              <span className="hidden lg:inline text-xs font-semibold">메뉴</span>
+              <Menu className="w-[18px] h-[18px]" />
+              <span className="hidden lg:inline text-[14px] font-bold">메뉴</span>
             </button>
             <InfoTooltip text="준비물 체크리스트, 공지사항, 문의/신고, 마이페이지로 이동할 수 있습니다." width={210} />
           </div>
@@ -287,12 +289,13 @@ export function TripNavbar({
       </div>
 
       {/* ── 줄 2 — 모바일 전용 (< sm) ── */}
-      <div className="sm:hidden flex items-center justify-between px-4 py-2 border-t border-gray-100">
+      <div className="sm:hidden flex items-center justify-between gap-2 px-3 pb-2.5">
         {/* 멤버 버튼 */}
         <button
           onClick={onMemberClick}
           data-tour="member-btn"
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-gray-200 active:bg-blue-50 transition-colors flex-shrink-0"
+          aria-label="같이 가는 사람"
+          className="flex items-center gap-2 h-11 pl-1.5 pr-3 rounded-full bg-white border border-gray-200 active:bg-gray-50 transition-colors flex-shrink-0"
         >
           <div className="flex items-center gap-1">
             <div className="flex -space-x-2">
@@ -314,14 +317,14 @@ export function TripNavbar({
               <div className="min-w-[20px] h-[20px] px-1 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-[9px] font-bold text-gray-500">+{members.length - 3}</div>
             )}
           </div>
-          <span className="text-xs font-medium text-gray-600">{members.length}명</span>
+          <span className="text-[13px] font-bold text-gray-800">{members.length}명</span>
         </button>
 
         {/* 현지 시간 (모바일 중앙) */}
         {localInfo ? (
           <div className="flex flex-col items-center text-center px-2">
-            <span className="text-sm font-bold text-gray-800 tabular-nums leading-tight">{localInfo.time}</span>
-            <span className="text-[10px] text-gray-400 leading-tight whitespace-nowrap">{localInfo.dateShort} ({localInfo.offset})</span>
+            <span className="text-[14px] font-bold text-gray-900 tabular-nums leading-tight">현지 {localInfo.time}</span>
+            <span className="text-[11px] text-gray-500 leading-tight whitespace-nowrap">{localInfo.dateShort} ({localInfo.offset})</span>
           </div>
         ) : <div />}
 
@@ -330,8 +333,9 @@ export function TripNavbar({
           {onLeaveTrip && user && currentMember && !currentMember.left && (
             <button
               onClick={onLeaveTrip}
-              className="w-9 h-9 flex items-center justify-center rounded-full border border-red-200 text-red-400 hover:bg-red-50 active:bg-red-100 transition-colors"
-              title="여행 탈퇴"
+              className="w-11 h-11 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-500 active:bg-red-50 transition-colors"
+              title="여행 나가기"
+              aria-label="여행 나가기"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -339,8 +343,9 @@ export function TripNavbar({
           <button
             onClick={() => setShowMenu(true)}
             data-tour="menu-btn"
-            className="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 active:bg-blue-50 transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-900 active:bg-gray-50 transition-colors"
             title="메뉴"
+            aria-label="메뉴"
           >
             <Menu className="w-4 h-4" />
           </button>
@@ -351,9 +356,9 @@ export function TripNavbar({
       {showMenu && (
         <>
           <div className="fixed inset-0 bg-black/30 z-40" onClick={closeMenu} />
-          <div className="fixed right-0 top-0 h-full w-64 bg-white shadow-2xl z-50 flex flex-col">
+          <div className="fixed right-0 top-0 h-full w-72 bg-white shadow-2xl z-50 flex flex-col rounded-l-3xl">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <span className="font-bold text-gray-900 text-sm">메뉴</span>
+              <span className="font-black text-gray-900 text-[19px]">메뉴</span>
               <button
                 onClick={closeMenu}
                 className="w-12 h-12 -mr-2 flex-shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
@@ -368,14 +373,14 @@ export function TripNavbar({
                 <button
                   data-tour="checklist-btn"
                   onClick={() => { onChecklistToggle(); closeMenu() }}
-                  className="flex items-center gap-3 px-3 py-3.5 rounded-xl hover:bg-gray-50 transition-colors text-left flex-1 min-w-0"
+                  className="flex items-center gap-3 px-3 py-3.5 rounded-2xl hover:bg-gray-50 transition-colors text-left flex-1 min-w-0"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
                     <CheckSquare className="w-4.5 h-4.5 text-blue-600" style={{ width: 18, height: 18 }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800">여행 준비물</p>
-                    <p className="text-[11px] text-gray-400">여권·환전·예약 등 준비물 체크</p>
+                    <p className="text-[15px] font-bold text-gray-900">여행 준비물</p>
+                    <p className="text-[13px] text-gray-500">여권·환전·예약 등 준비물 체크</p>
                   </div>
                 </button>
                 <InfoTooltip text="여행 전 챙겨야 할 물건·할 일을 체크리스트로 관리하세요. 멤버 전원이 함께 확인하고 완료 처리할 수 있어요." width={220} />
@@ -385,14 +390,14 @@ export function TripNavbar({
               <div className="flex items-center">
                 <button
                   onClick={() => { onNoticeClick(); closeMenu() }}
-                  className="flex items-center gap-3 px-3 py-3.5 rounded-xl hover:bg-gray-50 transition-colors text-left flex-1 min-w-0"
+                  className="flex items-center gap-3 px-3 py-3.5 rounded-2xl hover:bg-gray-50 transition-colors text-left flex-1 min-w-0"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center flex-shrink-0">
                     <Megaphone style={{ width: 18, height: 18 }} className="text-amber-500" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800">공지사항</p>
-                    <p className="text-[11px] text-gray-400">{isOwner ? '멤버 전체에 공지 작성·수정' : '방장 공지 확인'}</p>
+                    <p className="text-[15px] font-bold text-gray-900">공지사항</p>
+                    <p className="text-[13px] text-gray-500">{isOwner ? '멤버 전체에 공지 작성·수정' : '방장 공지 확인'}</p>
                   </div>
                 </button>
                 <InfoTooltip text={isOwner ? '멤버 전체에게 전달할 공지를 작성하세요. 집합 장소·주의사항·일정 변경 등을 공유할 수 있어요.' : '방장이 작성한 공지사항을 확인하세요.'} width={220} />
@@ -401,14 +406,14 @@ export function TripNavbar({
               {/* 문의 / 버그 신고 */}
               <button
                 onClick={() => { onReportClick(); closeMenu() }}
-                className="flex items-center gap-3 px-3 py-3.5 rounded-xl hover:bg-gray-50 transition-colors text-left"
+                className="flex items-center gap-3 px-3 py-3.5 rounded-2xl hover:bg-gray-50 transition-colors text-left"
               >
-                <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
                   <Headset style={{ width: 18, height: 18 }} className="text-orange-500" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-800">문의 / 버그 신고</p>
-                  <p className="text-[11px] text-gray-400">불편사항이나 오류를 알려주세요</p>
+                  <p className="text-[15px] font-bold text-gray-900">문의 / 버그 신고</p>
+                  <p className="text-[13px] text-gray-500">불편사항이나 오류를 알려주세요</p>
                 </div>
               </button>
 
@@ -417,14 +422,14 @@ export function TripNavbar({
                 <Link
                   href="/profile"
                   onClick={closeMenu}
-                  className="flex items-center gap-3 px-3 py-3.5 rounded-xl hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 px-3 py-3.5 rounded-2xl hover:bg-gray-50 transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <UserCircle style={{ width: 18, height: 18 }} className="text-gray-500" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-800">마이페이지</p>
-                    <p className="text-[11px] text-gray-400">프로필 및 설정</p>
+                    <p className="text-[15px] font-bold text-gray-900">마이페이지</p>
+                    <p className="text-[13px] text-gray-500">프로필 및 설정</p>
                   </div>
                 </Link>
               </div>

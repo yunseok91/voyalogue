@@ -40,6 +40,7 @@ import { FixedScheduleSection } from '@/components/FixedScheduleSection'
 import { TripEditModal, type TripEditFormData } from '@/components/TripEditModal'
 import { ReportModal } from '@/components/ReportModal'
 import { TripNavbar } from '@/components/TripNavbar'
+import { DayTabs } from '@/components/DayTabs'
 import { InfoTooltip } from '@/components/InfoTooltip'
 import { SlotDropZone } from '@/components/SlotDropZone'
 import { type TimeSlot, TIME_SLOTS, SLOT_STYLES, SLOT_DOT } from '@/lib/tripSlots'
@@ -4502,163 +4503,38 @@ function PlannerContent({ tripId }: { tripId: string }) {
         onEditTrip={openEdit}
       />
 
-      {/* ── Day 탭 + 모바일 지도/일정 토글 ── */}
-      <div ref={dayTabsRef} className="bg-white border-b border-gray-200 flex-shrink-0 z-10 shadow-sm">
-        <div className="flex items-stretch">
-          {/* 스크롤 가능한 Day 탭 영역 */}
-          <div
-            ref={dayTabsScrollRef}
-            className="flex-1 min-w-0 overflow-x-auto scrollbar-hide pl-4 sm:pl-6"
-            style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x', cursor: 'grab' }}
-            onMouseDown={onDayTabsMouseDown}
-            onMouseMove={onDayTabsMouseMove}
-            onMouseUp={onDayTabsMouseUp}
-            onMouseLeave={onDayTabsMouseUp}
-          >
-          <div className="flex items-end" style={{ minWidth: (days.length + 1) * 72 }}>
-            {/* 전체 일정 탭 — 구조를 Day 탭과 동일하게 맞춰 얼라인 유지 */}
-            <div className="flex flex-col items-center flex-shrink-0 pt-2" style={{ minWidth: 64, marginRight: 4 }}>
-              {/* 아바타 행 자리 (항상 22px 높이 유지) */}
-              <div style={{ height: 22, marginBottom: 8 }} />
-              <button
-                onClick={() => setActiveDayIdx(-1)}
-                className={`w-full pb-3 text-center border-b-2 transition-colors ${
-                  activeDayIdx === -1 ? 'border-blue-600' : 'border-transparent hover:border-gray-200'
-                }`}
-              >
-                <span className={`block text-xs font-bold leading-none ${
-                  activeDayIdx === -1 ? 'text-blue-600' : 'text-gray-400'
-                }`}>전체</span>
-                <span className={`block text-[10px] font-medium mt-1 ${activeDayIdx === -1 ? 'text-blue-500' : 'text-gray-400'}`}>
-                  일정
-                </span>
-                {/* 전체 총금액 */}
-                <span className={`block text-[10px] mt-0.5 tabular-nums font-bold ${displayTotalKRW > 0 ? 'text-blue-600' : 'invisible'}`}>
-                  {displayTotalKRW > 0
-                    ? (primaryCurrency !== 'KRW' && rates[primaryCurrency]
-                        ? formatLocal(Math.round(displayTotalKRW / rates[primaryCurrency]), primaryCurrency)
-                        : formatKRW(displayTotalKRW))
-                    : '-'}
-                </span>
-              </button>
-            </div>
-
-            {days.map((d, i) => {
-              const isActive = i === activeDayIdx
-              const _nd = new Date()
-              const todayLocal = `${_nd.getFullYear()}-${String(_nd.getMonth()+1).padStart(2,'0')}-${String(_nd.getDate()).padStart(2,'0')}`
-              const isToday  = d.date === todayLocal
-              const members  = meta?.members ?? []
-              const MAX_VISIBLE = 5
-              const visible  = members.slice(0, MAX_VISIBLE)
-              const overflow = members.length - MAX_VISIBLE
-              const overlap  = members.length <= 3 ? -4 : -6
-              const spent    = daySpentMap[d.dayId] ?? 0
-
-              return (
-                <div key={d.dayId} className="flex flex-col items-center flex-shrink-0 pt-2" style={{ minWidth: 76, marginRight: 4 }}>
-                  {/* 멤버 아바타 행: 활성 탭만, 비활성은 높이 유지 */}
-                  <div className="flex items-center justify-center mb-2" style={{ height: 22 }}>
-                    {isActive && visible.length > 0 && (
-                      <>
-                        {visible.map((m, mi) => {
-                          const mPhoto = m.role === 'owner' ? (resolvedPhotoURL || auth.currentUser?.photoURL || user?.photoURL || m.photoURL || undefined) : m.photoURL
-                          const mHex   = m.role === 'owner' ? (avatarHexColor ?? undefined) : m.hexColor
-                          const mCi    = m.role === 'owner'
-                            ? (avatarHexColor ? undefined : (avatarColor ?? 0))
-                            : (m.hexColor ? undefined : (m.colorIndex ?? ((mi % (CLAY.length - 1)) + 1)))
-                          const mRing  = mHex ?? (mCi !== undefined ? CLAY[mCi % CLAY.length]?.base : undefined)
-                          return (
-                            <div
-                              key={m.id}
-                              className="flex-shrink-0 rounded-full"
-                              style={{ marginLeft: mi === 0 ? 0 : overlap, zIndex: visible.length - mi }}
-                            >
-                              <PersonAvatar
-                                name={m.name}
-                                photoURL={mPhoto}
-                                colorIndex={mCi}
-                                hexColor={mHex}
-                                size={18}
-                                ringColor={mRing}
-                              />
-                            </div>
-                          )
-                        })}
-                        {overflow > 0 && (
-                          <div
-                            className="flex-shrink-0 w-[18px] h-[18px] rounded-full bg-gray-100 ring-[1.5px] ring-white flex items-center justify-center text-[8px] font-bold text-gray-500"
-                            style={{ marginLeft: overlap, zIndex: 0 }}
-                          >
-                            +{overflow}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {/* 탭 버튼 */}
-                  <button
-                    onClick={() => setActiveDayIdx(i)}
-                    className={`w-full pb-3 text-center border-b-2 transition-colors ${
-                      isActive ? 'border-blue-600' : 'border-transparent hover:border-gray-200'
-                    }`}
-                  >
-                    <span className={`flex items-center justify-center gap-1 text-xs font-bold leading-none ${
-                      isActive ? 'text-blue-600' : 'text-gray-400 hover:text-gray-700'
-                    }`}>
-                      {d.label}
-                      {isToday && <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />}
-                    </span>
-                    <span className={`block text-[10px] font-medium mt-1 ${isActive ? 'text-blue-500' : 'text-gray-400'}`}>
-                      {formatDate(d.date)}
-                    </span>
-                    {/* 금액 행 — 항상 같은 높이 유지, 없으면 invisible */}
-                    <span className={`block text-[10px] font-bold mt-0.5 tabular-nums ${
-                      spent > 0
-                        ? (isActive ? 'text-blue-600' : 'text-gray-400')
-                        : 'invisible'
-                    }`}>
-                      {spent > 0
-                        ? (primaryCurrency !== 'KRW' && rates[primaryCurrency]
-                            ? formatLocal(Math.round(spent / (dayRates[d.dayId] ?? rates[primaryCurrency])), primaryCurrency)
-                            : formatKRW(spent))
-                        : '-'}
-                    </span>
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-          </div>{/* /overflow-x-auto */}
-
-
-          {/* 오른쪽 고정: 여행 리포트 버튼 */}
-          <div className="flex-shrink-0 flex items-center bg-white pr-3">
-            <div className="w-px self-stretch bg-gray-100 mx-3" />
-            <Link
-              href={`/trips/${tripId}/summary`}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 transition-colors"
-              title="여행 리포트"
-            >
-              <ScrollText className="w-3.5 h-3.5 text-violet-500 flex-shrink-0" />
-              <span className="text-[11px] font-bold text-violet-600 whitespace-nowrap">여행 리포트</span>
-            </Link>
-          </div>
-
-        </div>{/* /flex items-stretch */}
-
-        <div className="flex lg:hidden border-t border-gray-100">
-          <button onClick={() => setMobileTab('schedule')}
-            className={`flex-1 h-12 text-[15px] font-bold transition-colors ${mobileTab === 'schedule' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
-            일정
-          </button>
-          <button onClick={() => { setMobileTab('map'); setMapMounted(true) }}
-            className={`flex-1 h-12 text-[15px] font-bold transition-colors flex items-center justify-center gap-1.5 ${mobileTab === 'map' ? 'text-blue-600 bg-blue-50' : 'text-gray-500'}`}>
-            <Map className="w-3.5 h-3.5" /> 지도
-          </button>
-        </div>
-      </div>
+      {/* ── Day 탭 + 모바일 지도/일정 토글 (components/DayTabs — 공유 페이지와 같이 씀) ── */}
+      <DayTabs
+        containerRef={dayTabsRef}
+        scrollRef={dayTabsScrollRef}
+        scrollHandlers={{ onMouseDown: onDayTabsMouseDown, onMouseMove: onDayTabsMouseMove, onMouseUp: onDayTabsMouseUp, onMouseLeave: onDayTabsMouseUp }}
+        activeDayIdx={activeDayIdx}
+        onSelect={setActiveDayIdx}
+        totalAmount={displayTotalKRW > 0
+          ? (primaryCurrency !== 'KRW' && rates[primaryCurrency]
+              ? formatLocal(Math.round(displayTotalKRW / rates[primaryCurrency]), primaryCurrency)
+              : formatKRW(displayTotalKRW))
+          : null}
+        days={days.map(d => {
+          const _nd = new Date()
+          const todayLocal = `${_nd.getFullYear()}-${String(_nd.getMonth()+1).padStart(2,'0')}-${String(_nd.getDate()).padStart(2,'0')}`
+          const spent = daySpentMap[d.dayId] ?? 0
+          return {
+            dayId:     d.dayId,
+            label:     d.label,
+            dateLabel: formatDate(d.date),
+            isToday:   d.date === todayLocal,
+            amount:    spent > 0
+              ? (primaryCurrency !== 'KRW' && rates[primaryCurrency]
+                  ? formatLocal(Math.round(spent / (dayRates[d.dayId] ?? rates[primaryCurrency])), primaryCurrency)
+                  : formatKRW(spent))
+              : null,
+          }
+        })}
+        reportHref={`/trips/${tripId}/summary`}
+        mobileTab={mobileTab}
+        onMobileTab={tab => { setMobileTab(tab); if (tab === 'map') setMapMounted(true) }}
+      />
 
       {/* ── 메인 콘텐츠 ── */}
       <div className="flex flex-1 overflow-hidden">
