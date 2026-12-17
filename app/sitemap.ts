@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { SAMPLE_PLANS } from '@/lib/samplePlans'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://voyalogue.vercel.app'
 
@@ -82,6 +83,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     }))),
+    {
+      url: `${BASE_URL}/plans`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...SAMPLE_PLANS.map(p => ({
+      url: `${BASE_URL}/plans/${p.slug}`,
+      lastModified: new Date(p.updated),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     {
       url: `${BASE_URL}/auth`,
       lastModified: new Date(),

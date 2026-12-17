@@ -27,6 +27,15 @@ export default function GuidePage() {
           <p className="text-gray-500 text-sm mt-2">여행 준비에 필요한 실용 정보를 모아놓았습니다.</p>
         </div>
 
+        <Link href="/plans"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 bg-blue-50 border border-blue-100 rounded-2xl px-5 py-4 hover:border-blue-300 transition-colors">
+          <div>
+            <p className="text-sm font-bold text-blue-900">시간표까지 짜인 예시 일정도 있어요</p>
+            <p className="text-xs text-blue-700 mt-0.5">도쿄·제주·다낭 일정을 동선과 1인 경비까지 정리했어요.</p>
+          </div>
+          <span className="text-sm font-semibold text-blue-700">예시 일정 보기 →</span>
+        </Link>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {GUIDES.map(g => (
             <Link key={g.slug} href={`/guide/${g.slug}`}

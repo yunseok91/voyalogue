@@ -18,6 +18,7 @@ import { GUIDES, getGuide, type Guide } from '@/lib/guides'
 
 const NAV_LINKS = [
   { label: '기능',          href: '#features' },
+  { label: '예시 일정',      href: '/plans' },
   { label: '여행 가이드',    href: '/guide' },
   { label: '후기',          href: '#reviews' },
   { label: '자주 묻는 질문', href: '#faq' },
@@ -511,6 +512,7 @@ export default function LandingPage() {
           <p className="text-xs text-gray-500">© 2026 Voyalogue Inc. All rights reserved.</p>
           <nav className="flex flex-wrap justify-center gap-x-6 gap-y-1">
             <Link href="/about" className="py-2 text-xs text-gray-600 hover:text-gray-900 transition-colors">서비스 소개</Link>
+            <Link href="/plans" className="py-2 text-xs text-gray-600 hover:text-gray-900 transition-colors">예시 일정</Link>
             <Link href="/guide" className="py-2 text-xs text-gray-600 hover:text-gray-900 transition-colors">여행 가이드</Link>
             <Link href="/privacy" className="py-2 text-xs text-gray-600 hover:text-gray-900 transition-colors">개인정보처리방침</Link>
             <Link href="/terms" className="py-2 text-xs text-gray-600 hover:text-gray-900 transition-colors">이용약관</Link>
